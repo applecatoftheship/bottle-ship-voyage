@@ -13,12 +13,12 @@
 <link rel="icon" href="icon-192.png">
 <title>ボトルシップ・ボヤージュ</title>
 <meta name="claude:search" content="瓶の中の帆船で地球儀の海を旅する、スマホ向けの航海ゲーム。傾きや長押しで船を進め、白紙の海図を埋め、港で依頼を受け、魚を釣って図鑑の図版を集める。手彩色の銅版地図のような紙と線の画面に、ドット絵の3Dの海。帆船の冒険・釣り・コレクションのゲーム。">
-<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.07fafa6b.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.07fafa6b.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.07fafa6b.woff2) format("woff2")}
-@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.07fafa6b.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.07fafa6b.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.07fafa6b.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.3dd74944.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.3dd74944.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.3dd74944.woff2) format("woff2")}
+@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.3dd74944.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.3dd74944.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.3dd74944.woff2) format("woff2")}</style>
 <style>
 /*
 VOICE: 冒険のはじまり。あたたかく、知らない海へのわくわく
@@ -534,6 +534,23 @@ body.camp #hud,body.camp #gear,body.camp #trial,body.camp #region,body.camp #are
 #camp.ukeon #campmsg{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
 @media (max-width:359px){#ukechords{gap:6px}#ukechords button{font-size:21px}#ukehint{font-size:17px}}
 @media (orientation:landscape) and (max-height:520px){#uke{--uh:42vh}#ukehint{bottom:auto;top:calc(env(safe-area-inset-top) + 10px - 100vh + 100%);top:calc(env(safe-area-inset-top) + 10px - 100dvh + 100%);font-size:17px}#ukechords{padding-top:11px;padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}#ukechords button{min-height:44px}#ukebtn{right:calc(env(safe-area-inset-right) + 12px)}#campmsg{top:calc(env(safe-area-inset-top) + 66px)!important}}
+/* 航海日誌：罫線で区切った帳面（月日・しるし・記事の三列） */
+#log{z-index:9;align-items:center;background:rgba(24,19,14,.55)}
+.card.logbook{width:min(420px,100%);max-height:min(86vh,720px);display:flex;flex-direction:column;padding:14px 14px 12px}
+.lb-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 2px 8px;border-bottom:1px solid var(--ink);box-shadow:0 3px 0 -2px var(--ink)}
+.lb-head b{font:400 24px/1.2 var(--disp);letter-spacing:.2em;padding-left:.2em}
+.lb-head span{font:italic 500 14px/1 var(--latin);color:var(--sepia);min-width:64px}.lb-head span:last-child{text-align:right;font:500 12px/1 var(--mincho);font-style:normal}
+.lb-body{overflow-y:auto;-webkit-overflow-scrolling:touch;margin:8px 0 10px;background:#efe5cb;box-shadow:inset 0 0 0 1px rgba(35,31,26,.5)}
+.lb-body table{width:100%;border-collapse:collapse;font:500 14px/1.45 var(--mincho)}
+.lb-body thead th,.lb-body thead td{font-size:12px;letter-spacing:.2em;color:var(--sepia);padding:6px 8px;border-bottom:1px solid var(--ink);text-align:left;font-weight:500}
+.lb-body tbody th{width:68px;padding:7px 4px 7px 8px;text-align:left;font:500 13px/1.45 var(--mincho);color:var(--ink);white-space:nowrap;vertical-align:top;border-right:1px solid rgba(160,60,48,.45)}
+.lb-body tbody td{padding:7px 6px;vertical-align:top;border-bottom:1px solid rgba(35,31,26,.16)}
+.lb-body tbody th{border-bottom:1px solid rgba(35,31,26,.16)}
+.lb-body tbody td:nth-child(2){width:30px;padding-right:0}
+.lb-body td i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 12px/1 var(--disp);font-style:normal;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(35,31,26,.6)}
+.lb-body tr.k-rec td i{color:var(--vermilion);box-shadow:inset 0 0 0 1.5px var(--vermilion)}
+.lb-body tr.k-rec td:last-child{font-weight:700}
+.lb-body .empty{padding:28px 16px;text-align:center;font:500 15px/1.8 var(--mincho);color:var(--sepia)}
 /* 図鑑の一覧：小さな図版を2列に。押すと大きな図版 */
 .dex{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .dex .dx{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:0;padding:10px 4px 8px;background:#efe5cb;border-radius:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px #efe5cb,inset 0 0 0 4px rgba(35,31,26,.4);color:var(--ink);font:inherit}
@@ -684,6 +701,7 @@ input.switch:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px
 #title .tbox>*{width:min(420px,100%)}
 #title .tbox #go{min-height:58px;font-size:22px}
 #title .tbox .row2 button{min-height:46px}
+#title .tbox .row2 button{padding-left:4px;padding-right:4px;white-space:nowrap}
 #title .tbox .note{margin:0;font-size:12px;line-height:1.5;text-align:center}
 @media (orientation:landscape) and (max-height:560px){#title{padding-left:calc(env(safe-area-inset-left) + 24px);padding-right:calc(env(safe-area-inset-right) + 24px);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}#title h1{margin:0}#title .tbox{width:min(380px,50%);box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.45);padding:12px}}
 /* ひと休み：設定と同じ並べ方（見出し＋項目） */
@@ -740,7 +758,7 @@ body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226p
   <h1><span class="latin">Bottle Ship Voyage</span>ボトルシップ<br>ボヤージュ<small>白紙の海図を、自分の航海で描いていく</small></h1>
   <div class="tbox">
     <button id="go" class="primary">航海に出る</button>
-    <div class="row2"><button id="newBtn">最初から</button><button id="setBtn"><i data-icon="gear" class="ic"></i>設定</button></div>
+    <div class="row2"><button id="newBtn">最初から</button><button id="logBtn">航海日誌</button><button id="setBtn"><i data-icon="gear" class="ic"></i>設定</button></div>
     <p class="note">はじめると、傾き・動き・マイクの<br>許可をたずねます。使えないときは指で操作できます。</p>
   </div>
 </div>
@@ -810,11 +828,12 @@ body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226p
 <div id="map" class="layer panel"></div>
 <div id="hold" class="layer panel"></div>
 <div id="plate" class="layer panel"></div>
+<div id="log" class="layer panel"></div>
 <div id="pause" class="layer panel"><div class="card"><h2>ひと休み</h2><div class="btns"><button class="primary" data-act="resume">つづける</button><button data-act="settings">設定</button><button data-act="title">タイトルへ</button></div><p class="muted" style="font-size:13px;margin:10px 0 0">記録は自動で保存されています。</p></div></div>
 <div id="settings" class="layer panel"></div>
 
-<script>window.__BUILD__="20261224063020";</script>
-<script src="game.js?v=20261224063020"></script>
+<script>window.__BUILD__="20261224070545";</script>
+<script src="game.js?v=20261224070545"></script>
 <script>
 // ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
