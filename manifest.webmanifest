@@ -1,0 +1,17 @@
+{
+  "name": "ボトルシップ・ボヤージュ",
+  "short_name": "ボトルシップ",
+  "description": "瓶の中の船で、白紙の海図を自分の航海で描いていく",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a120c",
+  "theme_color": "#1a120c",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

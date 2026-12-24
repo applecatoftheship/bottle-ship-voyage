@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ボトルシップ">
+<meta name="theme-color" content="#1a120c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>ボトルシップ・ボヤージュ</title>
+<meta name="claude:search" content="瓶の中の帆船で地球儀の海を旅する、スマホ向けの航海ゲーム。傾きや長押しで船を進め、白紙の海図を埋め、港で依頼を受け、魚を釣って図鑑の図版を集める。手彩色の銅版地図のような紙と線の画面に、ドット絵の3Dの海。帆船の冒険・釣り・コレクションのゲーム。">
+<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.c5f45f9c.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.c5f45f9c.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.c5f45f9c.woff2) format("woff2")}
+@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.c5f45f9c.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.c5f45f9c.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.c5f45f9c.woff2) format("woff2")}</style>
+<style>
+/*
+VOICE: 冒険のはじまり。あたたかく、知らない海へのわくわく
+IDEA: 古い羊皮紙の海図を、自分の航海で描き足していく
+PICTURE: 丸みのある3Dの海と船。地図は羊皮紙にインク
+COLOUR and TYPE: 航海日誌と真鍮の計器。紙 #efe2c2・インク #2a2218・真鍮 #c39a45・夜の紺 #142a3c・信号旗の赤 #a8322a ／ Shippori Mincho B1（見出し・数字。活版のインク溜まり）+ Zen Kaku Gothic Antique（本文）+ IM Fell English SC（欧文の飾り）、アイコンは Phosphor（二色）
+LAYOUT: 縦画面。上に記録とお金と小さな地図、下に風・傾き・行動ボタン
+*/
+:root{--sea:#10283a;--paper:#f3e6c8;--ink:#1f2a33;--brown:#5a4632;--red:#c4372c;--gold:#e2b44f;--ok:#2f8f6b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--sea);overflow:hidden;font:16px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#touch{position:fixed;inset:0;z-index:1}
+.layer{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .16s,visibility 0s .16s}
+.layer.show{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .16s}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:8px 16px;color:var(--ink);background:#fff8e8;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+button:disabled{opacity:.45}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--red);color:#fff;font-size:19px;min-height:56px}
+
+#loading{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--sea);transition:opacity .3s}
+#loading.done{opacity:0;pointer-events:none}
+#loading .bar{width:min(260px,70vw);height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
+#loadbar{display:block;height:100%;width:5%;background:var(--gold);transition:width .2s}
+#loadtxt{font-size:14px;opacity:.85}
+
+#title{flex-direction:column;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 22px)}
+#title h1{margin:0;font:900 clamp(32px,9.5vw,50px)/1.08 "Zen Old Mincho",serif;text-align:center;text-shadow:0 3px 0 rgba(16,40,58,.55),0 0 24px rgba(16,40,58,.4)}
+@media (orientation:landscape) and (max-height:560px){#title{flex-direction:row;align-items:flex-end;padding-left:calc(env(safe-area-inset-left) + 24px);padding-right:calc(env(safe-area-inset-right) + 24px)}#title h1{font-size:34px;text-align:left;align-self:flex-start}#title .tbox{width:330px;margin:0}#title .note{display:none}}
+#title .tod{display:inline-block;margin-top:10px;padding:3px 12px;background:rgba(30,20,12,.45);font:700 13px/1.6 "Zen Kaku Gothic New";letter-spacing:.1em}
+#title h1 small{display:block;font:700 15px/1.5 "Zen Kaku Gothic New";margin-top:8px}
+.tbox{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;background:rgba(16,40,58,.74);border-radius:20px;padding:16px;backdrop-filter:blur(4px)}
+.tbox .row2{display:flex;gap:8px}.tbox .row2 button{flex:1;min-height:44px;font-size:15px}
+.note{margin:0;font-size:13px;opacity:.88;text-align:center}
+
+#hud{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .2s}
+#hud.show{opacity:1}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 0;display:flex;align-items:flex-start;gap:8px}
+.top .chips{display:flex;flex-direction:column;gap:6px;flex:1;align-items:flex-start}
+.chip{background:rgba(16,40,58,.76);border-radius:12px;padding:4px 12px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chip svg{width:18px;height:18px;flex:none}
+.chip.goal{font-size:13px;white-space:normal;max-width:min(230px,58vw);line-height:1.3}
+.round{pointer-events:auto;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:rgba(16,40,58,.78);color:#fff;font-size:17px;flex:none}
+#mini{pointer-events:auto;width:112px;height:112px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 3px 10px rgba(0,0,0,.4);background:var(--paper);flex:none;cursor:pointer}
+#globeBtn.on{background:var(--gold);color:var(--ink)}
+[data-icon]>svg{width:22px;height:22px;flex:none;display:block}
+.round[data-icon]{display:flex;align-items:center;justify-content:center}.round[data-icon]>svg{width:24px;height:24px}
+i.ic{display:inline-flex;font-style:normal}i.ic>svg{width:19px;height:19px}i.ic.gold{color:var(--gold)}i.ic.big>svg{width:30px;height:30px}
+#setBtn,.tbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#act [data-icon]>svg,#acticon>svg{width:28px;height:28px}
+#hint .ic>svg{width:100%;height:100%}
+#region{position:absolute;top:calc(env(safe-area-inset-top) + 184px);right:12px;font-size:13px;font-weight:700;background:rgba(16,40,58,.7);padding:2px 10px;border-radius:10px}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:flex-end;gap:10px}
+#h_windbox{position:relative;width:44px;height:120px;border-radius:14px;background:rgba(16,40,58,.74);padding:6px;display:flex;align-items:flex-end;flex:none}
+#h_windbox .lbl{position:absolute;top:-22px;left:0;right:0;text-align:center;font-size:13px;font-weight:700;text-shadow:0 1px 2px #000}
+#h_windbox .bar{width:100%;height:100%;border-radius:9px;background:rgba(255,255,255,.12);display:flex;align-items:flex-end;overflow:hidden}
+#h_wind{display:block;width:100%;height:0;background:linear-gradient(#fff8e8,#9fd6e8)}
+#h_windbox.surf #h_wind{background:linear-gradient(#ffe27a,#ff9a4a)}
+.mid{flex:1;display:flex;flex-direction:column;gap:8px;align-items:stretch}
+#act{pointer-events:auto;align-self:center;display:none;align-items:center;gap:10px;font-size:18px;white-space:nowrap;max-width:100%;min-height:58px;padding:8px 26px;border-radius:30px;background:var(--gold);color:var(--ink);animation:bob 1.2s ease-in-out infinite}
+#act.show{display:flex}
+#act svg{width:28px;height:28px}
+@keyframes bob{50%{transform:translateY(-4px)}}
+#h_gaugebox{background:rgba(16,40,58,.74);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:60px 1fr;gap:4px 10px;align-items:center}
+.dial{grid-row:span 2;width:60px;height:34px;position:relative;overflow:hidden}
+.dial::before{content:"";position:absolute;left:2px;right:2px;top:2px;height:56px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-left-color:#e0574a;border-right-color:#e0574a;box-sizing:border-box}
+#h_needle{position:absolute;left:29px;top:6px;width:3px;height:28px;background:#fff;border-radius:2px;transform-origin:50% 100%}
+#h_gaugelbl{font-weight:700;font-size:14px}
+.gbar{height:9px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+#h_gauge{display:block;height:100%;width:0;background:#ffd36b}
+#h_gaugebox.danger{animation:shake .25s infinite;background:rgba(120,25,20,.85)}
+#h_gaugebox.danger #h_gauge{background:#ff5a4a}
+@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#buff{display:none;align-items:center;gap:8px;background:rgba(16,40,58,.74);border-radius:12px;padding:4px 10px;font-size:14px;font-weight:700}
+#buff.show{display:flex}
+#buff .bb{flex:1;height:7px;border-radius:7px;background:rgba(255,255,255,.15);overflow:hidden;min-width:60px}
+#buffbar{display:block;height:100%;background:var(--gold)}
+#holdBtn{pointer-events:auto;flex:none;width:58px;height:58px;border-radius:16px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1.1;background:var(--paper)}
+
+
+#toasts{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 160px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.toast{background:var(--paper);color:var(--ink);font-weight:700;font-size:16px;padding:8px 16px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:tin .22s cubic-bezier(.2,1.6,.4,1);text-align:center;max-width:90vw}
+.toast.warn{background:#ffd36b}.toast.bad{background:#ffd9d2;color:#7a1c14}.toast.good{background:#d9f2e4;color:#16503a}
+.toast.out{opacity:0;transform:translateY(-8px);transition:.3s}
+@keyframes tin{from{opacity:0;transform:scale(.6)}}
+#praise{position:fixed;z-index:6;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0}
+#praise b{display:block;font:900 clamp(36px,11vw,58px)/1.05 "Zen Old Mincho",serif;color:#fff;text-shadow:0 4px 0 var(--red),0 0 18px rgba(0,0,0,.5);-webkit-text-stroke:2px var(--sea)}
+#praise i{display:block;font-style:normal;font-weight:900;font-size:19px;margin-top:6px;text-shadow:0 2px 4px #000}
+#praise{display:none}#praise.pop{display:block;animation:pop 1.6s ease-out forwards}
+@keyframes pop{0%{opacity:0;transform:scale(2.2)}10%{opacity:1;transform:scale(.92)}18%{transform:scale(1.04)}24%{transform:scale(1)}80%{opacity:1}100%{opacity:0;visibility:hidden;transform:translateY(-20px)}}
+#hint{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 220px);transform:translate(-50%,20px);display:flex;align-items:center;gap:10px;background:rgba(243,230,200,.96);color:var(--ink);font-weight:700;font-size:16px;padding:10px 16px;border-radius:16px;width:max-content;max-width:92vw;opacity:0;transition:.25s;pointer-events:none}
+#hint.show{opacity:1;transform:translate(-50%,0)}
+#hint .ic{flex:none;width:36px;height:36px;color:var(--red);animation:wig 1.2s ease-in-out infinite}
+#hint .ic svg{width:100%;height:100%}
+@keyframes wig{50%{transform:rotate(-14deg)}}
+#tapnext{position:fixed;z-index:6;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 240px);text-align:center;font-weight:700;font-size:15px;opacity:0;pointer-events:none;text-shadow:0 1px 3px #000}
+#tapnext.show{opacity:.95}
+
+/* 釣り */
+#fishui{position:fixed;z-index:6;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 24px);padding:0 16px;display:none;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+#fishui.show{display:flex}
+#fmsg{background:rgba(243,230,200,.96);color:var(--ink);font-weight:900;font-size:18px;padding:10px 18px;border-radius:16px;text-align:center;max-width:92vw}
+.rl{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+#bang{position:fixed;z-index:6;left:0;right:0;top:26%;text-align:center;font:900 120px/1 "Zen Old Mincho",serif;color:#ffe7a0;-webkit-text-stroke:4px var(--red);opacity:0;pointer-events:none}
+#bang.show{animation:bang .9s ease-out}
+@keyframes bang{0%{opacity:0;transform:scale(2.6)}12%{opacity:1;transform:scale(.9)}20%{transform:scale(1.05)}80%{opacity:1}100%{opacity:0}}
+#fishcancel{pointer-events:auto;background:rgba(16,40,58,.8);color:#fff;min-height:40px;font-size:14px}
+
+/* カード（釣果・港・地図・船倉） */
+.panel{background:rgba(8,20,30,.55);padding:16px;align-items:flex-end}
+@media (min-height:700px){.panel{align-items:center}}
+.card{width:min(420px,100%);max-height:calc(100% - env(safe-area-inset-top) - 10px);overflow:auto;background:var(--paper);color:var(--ink);border-radius:22px;padding:18px 16px;box-shadow:0 14px 40px rgba(0,0,0,.45);position:relative;touch-action:pan-y}
+.card h2{margin:0 0 4px;font:900 24px/1.2 "Zen Old Mincho",serif}
+.card h3{margin:14px 0 6px;font-size:16px;font-weight:900;color:var(--brown);display:flex;justify-content:space-between;align-items:baseline}
+.card small,.muted{color:#7a6a4c;font-weight:700}
+.btns{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.btns button{width:100%}
+.btns.h{flex-direction:row}.btns.h button{flex:1}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:10px;background:#fff8e8;border-radius:12px;padding:6px 8px}
+.item .sw{width:34px;height:22px;flex:none}
+.item .nm{flex:1;font-weight:700;line-height:1.25}
+.item .nm em{display:block;font-style:normal;font-size:13px;color:#7a6a4c;font-weight:500}
+.item button{min-height:38px;padding:4px 12px;font-size:14px;flex:none}
+.item .pr{font-weight:900;white-space:nowrap}
+.empty{color:#7a6a4c;font-size:14px;padding:6px 2px}
+.money{font:900 20px/1 "Zen Old Mincho",serif;color:#9a6a12}
+.badge{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:900;border-radius:8px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.dex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.dex div{background:#fff8e8;border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.dex div.no{color:#a8987a}
+.dex div span{line-height:1.2;white-space:nowrap}.dex div em{display:block;font-style:normal;font-size:12px;color:#7a6a4c;font-weight:500}
+#hud.busy .bottom,#hud.busy #region{opacity:0;pointer-events:none}
+#hud .bottom{transition:opacity .15s}
+.stat{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px;margin:6px 0}
+.stat dt{color:#7a6a4c;font-weight:700}.stat dd{margin:0;font-weight:900;text-align:right}
+#catch .card{text-align:center;margin-bottom:0}
+#catch.layer{align-items:flex-end;background:linear-gradient(rgba(8,20,30,0),rgba(8,20,30,.6))}
+#catch .size{font:900 34px/1.1 "Zen Old Mincho",serif;color:var(--brown)}
+#mapcv{width:100%;border-radius:12px;display:block;background:#e9dcbc;box-shadow:inset 0 0 0 2px var(--brown)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;font-weight:700;margin-top:6px}
+.sens{font-size:14px;text-align:left;background:#fff8e8;border-radius:12px;padding:8px 12px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;text-align:left;font-weight:700;margin:8px 0;min-height:36px}
+.row input[type=range]{flex:1;accent-color:var(--red)}
+.row input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.meter{height:8px;border-radius:8px;background:#e5d6b3;overflow:hidden;margin:-2px 0 8px}
+#micMeter{display:block;height:100%;width:0;background:var(--red);transition:width .1s}
+#settings{z-index:9}
+
+/* ===== 手彩色の銅版地図（16〜17世紀）=====
+   ・線は黒の版、色は紙に薄く刷いた水彩だけ。金属の光沢・影・角丸は使わない
+   ・色は当時の顔料に寄せる：鉛丹（赤橙）・緑青・黄土・朱・藍の薄い色
+   ・文字：見出しは Zen Antique（古い活字の味）、本文は Shippori Mincho B1、欧文と数字は EB Garamond（ガラモン体＋グランジョンの斜体）
+   ・装飾は一画面に一つ：枠は経緯度の目盛り帯、見出しは渦巻き飾り、方位は百合の紋章で北を示す */
+:root{--paper:#ebe2cc;--paper2:#e2d6ba;--ink:#231f1a;--sepia:#5b4a36;--minium:#c4603f;--vermilion:#b23a2a;--verdigris:#5d8a6c;--ochre:#c99a4a;--azure:#6f8fa8;
+--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--sheet:var(--tex),var(--paper);
+--frame:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cg fill='%23231f1a'%3E%3Crect x='7' y='0' width='7' height='6'/%3E%3Crect x='7' y='22' width='7' height='6'/%3E%3Crect x='0' y='7' width='6' height='7'/%3E%3Crect x='22' y='7' width='6' height='7'/%3E%3Crect x='0' y='0' width='7' height='7'/%3E%3Crect x='21' y='0' width='7' height='7'/%3E%3Crect x='0' y='21' width='7' height='7'/%3E%3Crect x='21' y='21' width='7' height='7'/%3E%3C/g%3E%3Crect x='.5' y='.5' width='27' height='27' fill='none' stroke='%23231f1a'/%3E%3Crect x='5.5' y='5.5' width='17' height='17' fill='none' stroke='%23231f1a'/%3E%3C/svg%3E");--curl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='16' viewBox='0 0 44 16'%3E%3Cg fill='none' stroke='%23231f1a' stroke-width='1.3'%3E%3Cpath d='M43 8H14'/%3E%3Cpath d='M14 8c-4 0-6-3-4-5.5S16 1 16 4s-3 4.5-5 3.5'/%3E%3Cpath d='M14 8c-4 0-6 3-4 5.5s6 1.5 6-1.5-3-4.5-5-3.5'/%3E%3Cpath d='M9 8H1'/%3E%3C/g%3E%3Ccircle cx='3' cy='8' r='1.6' fill='%23231f1a'/%3E%3C/svg%3E");--fleur:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cg fill='%23231f1a'%3E%3Cpath d='M12 0c3 5 4 9 1.6 14h-3.2C8 9 9 5 12 0z'/%3E%3Cpath d='M10.4 14C6 14 2 11 2.5 7.5 3 4.5 7 5 7 8c0 2-2 2.5-2 1 0 2 3 4 5.4 4.2z'/%3E%3Cpath d='M13.6 14c4.4 0 8.4-3 7.9-6.5C21 4.5 17 5 17 8c0 2 2 2.5 2 1 0 2-3 4-5.4 4.2z'/%3E%3Crect x='6' y='15' width='12' height='2.4'/%3E%3Cpath d='M10.5 17.4h3l-.5 7 2.5 4.6h-7l2.5-4.6z'/%3E%3C/g%3E%3C/svg%3E");
+--gold:#c99a4a;--red:#b23a2a;--sea:#231f1a;--disp:"Zen Antique","Shippori Mincho B1",serif;--mincho:"Shippori Mincho B1",serif;--latin:"EB Garamond",serif}
+html,body{font-family:var(--mincho);font-weight:500}
+.latin{font:italic 500 15px/1 var(--latin);letter-spacing:.06em}
+.num,.chip #h_money,.chip #h_pct,.money,.item .pr,.stat dd,#catch .size{font-family:var(--latin),var(--mincho);font-variant-numeric:oldstyle-nums;font-weight:600}
+/* 共通：紙に黒の罫。角は丸めない、影は落とさない */
+button{background:var(--sheet);color:var(--ink);border-radius:0;font:700 15px/1.2 var(--mincho);letter-spacing:.06em;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.45)}
+button:active{transform:translateY(1px);background:var(--tex),var(--paper2)}
+button:disabled{opacity:.45}
+button.primary{background:var(--tex),linear-gradient(rgba(196,96,63,.82),rgba(196,96,63,.82)),var(--paper);color:var(--ink);font:400 21px/1.2 var(--disp);letter-spacing:.18em;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 4px rgba(235,226,204,.55),inset 0 0 0 5px var(--ink)}
+button.primary:active{box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 4px rgba(235,226,204,.55),inset 0 0 0 5px var(--ink)}
+/* 読み込み */
+#loading{background:var(--sheet)}
+#loading>div:first-child{font:400 28px var(--disp)!important;color:var(--ink);letter-spacing:.2em}
+#loading .bar{height:8px;border-radius:0;background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
+#loadbar{background:repeating-linear-gradient(90deg,var(--ink) 0 8px,transparent 8px 16px)}
+#loadtxt{color:var(--sepia)!important}
+/* タイトル：表題は一つのカルトゥーシュ（飾り枠）に収める */
+#title h1{font:400 clamp(34px,10vw,52px)/1.12 var(--disp);color:var(--ink);letter-spacing:.12em;text-shadow:none;background:var(--sheet);border:7px solid transparent;border-image:var(--frame) 7 round;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--ink);padding:12px 22px 14px}
+@media (orientation:landscape) and (max-height:560px){#title h1{font-size:28px;padding:8px 14px 10px}}
+#title h1 .latin{display:block;font-size:17px;margin-bottom:8px;color:var(--ink);opacity:1;letter-spacing:.08em}
+#title h1 small{font:500 15px/1.6 var(--mincho);letter-spacing:.08em;color:var(--sepia)}
+#title .tod{background:var(--sheet);box-shadow:inset 0 0 0 1px var(--ink);border-radius:0;font:600 italic 14px var(--latin),var(--mincho);color:var(--ink)}
+.tbox{background:var(--sheet);border-radius:0;border:7px solid transparent;border-image:var(--frame) 7 round;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--ink);backdrop-filter:none;color:var(--ink)}
+.tbox .note,.tbox small{color:var(--sepia)!important}
+/* 上の札：紙片に罫一本 */
+.chip{background:var(--sheet);color:var(--ink);border-radius:0;padding:3px 10px 3px 7px;box-shadow:inset 0 0 0 1px var(--ink),0 0 0 1px rgba(235,226,204,.6)}
+.chip #h_money,.chip #h_pct{font-size:19px}
+i.ic.gold,.chip i.ic{color:var(--ink)}
+/* 丸い道具：紙の円盤に黒い輪 */
+.round{background:var(--sheet);color:var(--ink);border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--ink),0 0 0 1px rgba(235,226,204,.6)}
+#globeBtn.on{background:var(--tex),linear-gradient(rgba(201,154,74,.6),rgba(201,154,74,.6)),var(--paper)}
+/* 小さな地図：方位盤。外周は目盛りの帯、北は百合の紋章 */
+.bezel{position:relative;width:126px;height:126px;border-radius:50%;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--ink),0 0 0 1px rgba(235,226,204,.6);display:flex;align-items:center;justify-content:center;flex:none}
+.bezel::before{content:"";position:absolute;inset:3px;border-radius:50%;background:repeating-conic-gradient(var(--ink) 0 10deg,transparent 10deg 20deg);-webkit-mask:radial-gradient(circle,transparent 0 54px,#000 54.5px 57px,transparent 57.5px);mask:radial-gradient(circle,transparent 0 54px,#000 54.5px 57px,transparent 57.5px);pointer-events:none}
+.bezel::after{content:"";position:absolute;inset:9px;border-radius:50%;box-shadow:0 0 0 1px var(--ink);pointer-events:none}
+.bezel .n{position:absolute;top:-16px;left:50%;width:22px;height:28px;transform:translateX(-50%);background:var(--fleur) center/contain no-repeat;font-size:0;color:transparent;padding:0;box-shadow:none;filter:drop-shadow(0 0 1.5px var(--paper)) drop-shadow(0 0 1px var(--paper));pointer-events:none}
+#mini{width:104px;height:104px;border:0;box-shadow:none}
+/* 海域名：吹き流しの帯（バンデロール） */
+#region{font:400 14px/1.4 var(--disp);letter-spacing:.22em;color:var(--ink);background:var(--sheet);border-radius:0;padding:3px 18px;clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%);box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink)}
+/* 風：紙の管に、銅版のハッチング */
+#h_windbox{background:var(--sheet);border-radius:0;padding:4px;box-shadow:inset 0 0 0 1px var(--ink),0 0 0 1px rgba(235,226,204,.6)}
+#h_windbox .lbl{font:400 15px/1 var(--disp);color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 3px var(--paper)}
+#h_windbox .bar{border-radius:0;background:transparent;box-shadow:inset 0 0 0 1px rgba(35,31,26,.5)}
+#h_wind{background:repeating-linear-gradient(45deg,var(--ink) 0 1.5px,transparent 1.5px 4px),rgba(111,143,168,.55)}
+/* 傾き：傾斜計 */
+#h_gaugebox{background:var(--sheet);color:var(--ink);border-radius:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.4),0 0 0 1px rgba(235,226,204,.6)}
+#h_gaugelbl{font:400 15px/1.2 var(--disp);letter-spacing:.1em}
+.dial::before{border-color:var(--ink);border-left-color:var(--minium);border-right-color:var(--minium)}
+#h_needle{background:var(--ink)}
+.gbar{background:transparent;border-radius:0;height:7px;box-shadow:inset 0 0 0 1px var(--ink)}
+#h_gauge{background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px)}
+#h_gaugebox.danger{background:var(--tex),linear-gradient(rgba(178,58,42,.75),rgba(178,58,42,.75)),var(--paper);color:var(--ink)}
+#h_gaugebox.danger #h_needle{background:var(--ink)}
+/* 行動ボタン：鉛丹の薄塗り */
+#act{background:var(--tex),linear-gradient(rgba(196,96,63,.82),rgba(196,96,63,.82)),var(--paper);color:var(--ink);border-radius:0;font:400 20px/1.2 var(--disp);letter-spacing:.16em;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 4px rgba(235,226,204,.55),inset 0 0 0 5px var(--ink)}
+#buff{background:var(--sheet);color:var(--ink);border-radius:0;box-shadow:inset 0 0 0 1px var(--ink)}
+#buff .bb{background:transparent;border-radius:0;box-shadow:inset 0 0 0 1px var(--ink)}
+#holdBtn{background:var(--sheet);border-radius:0;font:600 14px/1.1 var(--latin),var(--mincho);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.4)}
+/* 知らせ：紙片に一行。左に印刷の飾り（ヘデラ）、色は線の色だけで分ける */
+#toasts{top:calc(env(safe-area-inset-top) + 232px)}
+.toast{background:var(--sheet);color:var(--ink);border-radius:0;font:600 16px/1.45 var(--mincho);padding:7px 16px 7px 30px;box-shadow:inset 0 0 0 1px var(--ink),0 0 0 1px rgba(235,226,204,.6);position:relative;animation:ink .32s cubic-bezier(.3,.8,.3,1)}
+.toast::before{content:"";position:absolute;left:10px;top:50%;width:12px;height:12px;margin-top:-6px;background:var(--ink);transform:rotate(45deg) scale(.7)}
+.toast.warn::before{background:var(--ochre)}.toast.bad::before{background:var(--vermilion)}.toast.good::before{background:var(--verdigris)}
+.toast.warn,.toast.bad,.toast.good{background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 0 0 1px rgba(235,226,204,.6)}
+@keyframes ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#hint{left:0;right:0;margin:0 auto;transform:none;transition:none;visibility:hidden}#hint.show{transform:none;visibility:visible}
+#hint .ic{animation:none}
+#hint,#fmsg{background:var(--sheet);color:var(--ink);border-radius:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.4)}
+#fmsg{font:400 22px/1.3 var(--disp);letter-spacing:.12em}
+#tapnext{font-family:var(--disp);color:var(--ink);text-shadow:0 0 4px var(--paper),0 0 4px var(--paper)}
+#fishcancel,#skcancel{background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* 巻きのバー：海の帯。竿の枠は合っていれば緑、外れたら朱で震える。糸の張りは緑→黄土→朱 */
+#praise b,#bang{font-family:var(--disp);font-weight:400;letter-spacing:.1em}
+#praise b{color:var(--ink);-webkit-text-stroke:0;text-shadow:0 0 2px var(--paper),0 0 2px var(--paper),0 0 6px var(--paper),0 0 14px var(--paper)}
+#praise small{color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 6px var(--paper)}
+#bang{color:var(--vermilion);-webkit-text-stroke:0;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 10px var(--paper)}
+/* カード：経緯度の目盛り帯で縁取った一枚の地図紙 */
+.panel{background:rgba(35,31,26,.45)}
+.card{background:var(--sheet);color:var(--ink);border-radius:0;border:7px solid transparent;border-image:var(--frame) 7 round;padding:20px 18px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--ink)}
+.layer.show .card{animation:sheet .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheet{from{transform:translateY(22px);opacity:0}}
+.layer.show .card>*{animation:rise .26s ease-out backwards}
+.layer.show .card>*:nth-child(2){animation-delay:.03s}.layer.show .card>*:nth-child(3){animation-delay:.06s}.layer.show .card>*:nth-child(4){animation-delay:.09s}.layer.show .card>*:nth-child(n+5){animation-delay:.12s}
+@keyframes rise{from{opacity:0;transform:translateY(5px)}}
+.card h2{font:400 clamp(21px,6.4vw,27px)/1.25 var(--disp);letter-spacing:.08em;white-space:nowrap;text-align:center;display:flex;align-items:center;justify-content:center;gap:10px;border:0;padding:0;margin:2px 0 10px}
+.card h2::before,.card h2::after{content:"";flex:none;width:32px;height:14px;background:var(--curl) center/contain no-repeat}
+.card h2::after{transform:scaleX(-1)}
+.card>small:first-child{display:block;text-align:center;font:italic 500 14px var(--latin),var(--mincho);letter-spacing:.08em;color:var(--sepia)}
+.card h3{font:400 17px/1.3 var(--disp);letter-spacing:.14em;color:var(--ink);border:0;padding:0 0 3px;background:linear-gradient(var(--ink),var(--ink)) bottom/100% 1px no-repeat}
+.card h3 .muted{font-family:var(--latin),var(--mincho);letter-spacing:0;font-style:italic}
+.card small,.muted,.empty,.item .nm em,.dex div em{color:var(--sepia)}
+.item{background:transparent;border-radius:0;border-bottom:1px dotted rgba(35,31,26,.5);padding:7px 2px}
+.item button{border-radius:0}
+.item .pr{font-size:18px}
+.money{color:var(--ink);font-size:22px}
+.badge{background:transparent;color:var(--vermilion);border:1.5px solid var(--vermilion);border-radius:0;padding:0 6px;transform:rotate(-3deg);font-family:var(--disp)}
+.dex div{background:transparent;border-radius:0;box-shadow:inset 0 0 0 1px rgba(35,31,26,.45)}
+.stat{border-top:1px solid var(--ink);padding-top:6px}
+#mapcv{border-radius:0;box-shadow:0 0 0 1px var(--ink),0 0 0 4px var(--paper),0 0 0 5px var(--ink)}
+.sens{background:transparent;border-radius:0;box-shadow:inset 0 0 0 1px rgba(35,31,26,.45)}
+.meter{border-radius:0;background:transparent;box-shadow:inset 0 0 0 1px var(--ink)}
+input[type=checkbox],input[type=range]{accent-color:var(--minium)}
+/* 依頼 */
+.item.quest{align-items:flex-start}
+.qi{flex:none;width:30px;height:30px;margin-top:2px;color:var(--ink)}.qi>svg{width:30px!important;height:30px!important}
+.item .nm em.rw{color:var(--ink);font-weight:700;margin-top:2px;font-style:normal}
+.item.quest.ready{background:rgba(93,138,108,.16)}
+.item.done{background:rgba(168,50,42,.06)}
+.recs .bar{display:block;height:5px;margin-top:5px;background:rgba(35,31,26,.14)}.recs .bar i{display:block;height:100%;background:var(--ink)}
+.recs .item.pin .bar i{background:var(--vermilion)}.recs .cnt{flex:none;text-align:right;font:700 18px/1.1 var(--latin),var(--mincho);white-space:nowrap}.recs .cnt small{font-size:13px;font-weight:500;color:#7a6a4c}.recs .cnt em{display:block;font:500 12px/1.3 var(--mincho);color:#7a6a4c;font-style:normal;margin-top:2px}
+.stamp{flex:none;font:400 16px/1 var(--disp);font-style:normal;color:var(--vermilion);border:2px solid var(--vermilion);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transform:rotate(-12deg);animation:stampin .35s cubic-bezier(.2,1.8,.4,1) backwards .15s}
+@keyframes stampin{from{transform:scale(2.4) rotate(-12deg);opacity:0}}
+.pr.gain{font:700 13px/1.3 var(--mincho)!important;color:var(--ink);text-align:right;max-width:40%;white-space:normal!important}
+.curios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cu{display:grid;grid-template-columns:46px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;background:transparent;box-shadow:inset 0 0 0 1px rgba(35,31,26,.45);border-radius:0;padding:6px}
+.cu svg{grid-row:span 2;width:46px;height:42px}
+.cu b{font:400 14px/1.25 var(--disp);letter-spacing:.04em}.cu em{font-style:normal;font-size:12px;color:#6e5d40;line-height:1.25}
+.cu.no b{color:#a8987a}
+.sketches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sketches figure{margin:0;background:#fff8e8;padding:4px 4px 2px;box-shadow:0 2px 4px rgba(0,0,0,.2);transform:rotate(-1deg)}
+.sketches figure:nth-child(2n){transform:rotate(1.2deg)}
+.sketches img,img.sketch{width:100%;display:block}
+img.sketch{width:min(280px,100%);margin:8px auto 0;box-shadow:0 4px 10px rgba(0,0,0,.3);transform:rotate(-1.5deg);animation:drawin .6s ease-out}
+@keyframes drawin{from{clip-path:inset(0 100% 0 0)}}
+.sketches figcaption{font:700 12px/1.6 var(--mincho);text-align:center}
+.decor{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.decor .dl{width:100%;font-size:13px;font-weight:700;color:#6e5d40}
+.decor button{min-height:38px;padding:4px 10px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.decor button i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);background:#cbbd9c}
+.decor button.on{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--ink);font-weight:800}
+.decor button.lock{opacity:.5}
+/* 写生 */
+#sketchui{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
+#sketchui.show{display:block}
+#skframe{position:absolute;left:50%;top:50%;width:min(62vw,300px);aspect-ratio:4/3;margin:calc(min(62vw,300px)*-3/8) 0 0 calc(min(62vw,300px)/-2);transition:transform .08s}
+#skframe i{position:absolute;width:34px;height:34px;border:3px solid var(--paper);filter:drop-shadow(0 0 1px var(--ink))}
+#skframe i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}#skframe i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}#skframe i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}#skframe i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+#skframe.in i{border-color:var(--ink);filter:drop-shadow(0 0 2px var(--paper))}
+#skframe span{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;color:rgba(248,236,210,.7)}
+#skframe.in span{color:var(--ink);animation:wig .5s ease-in-out infinite}
+.skbox{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);width:min(380px,92vw);background:var(--sheet);color:var(--ink);border-radius:0;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.4);text-align:center}
+#skmsg{font:400 19px/1.3 var(--disp);letter-spacing:.1em}
+.skbar{height:9px;margin:8px 0 6px;box-shadow:inset 0 0 0 1px var(--ink)}
+#skprog{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px)}
+#skhow{font-size:13px;font-weight:700;color:var(--sepia)}
+#skcancel{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);pointer-events:auto;min-height:44px}
+
+/* 海域の幟：上から巻物のように開いて、しばらくして閉じる */
+#areaban{position:fixed;z-index:5;left:50%;top:calc(env(safe-area-inset-top) + 150px);transform:translateX(-50%);display:none;pointer-events:none;text-align:center;background:var(--sheet);color:var(--ink);padding:8px 34px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink),inset 0 4px 0 var(--paper),inset 0 5px 0 rgba(35,31,26,.45),inset 0 -4px 0 var(--paper),inset 0 -5px 0 rgba(35,31,26,.45);white-space:nowrap}
+#areaban.show~#hud #region,body:has(#areaban.show) #region{opacity:0}
+#areaban.show{display:block;animation:banin .5s cubic-bezier(.2,.9,.3,1),banout .4s ease-in 2.6s forwards}
+#areaban small{display:block;font:italic 500 13px var(--latin),var(--mincho);letter-spacing:.1em;color:var(--sepia)}
+#areaban b{display:block;font:400 26px/1.25 var(--disp);letter-spacing:.3em}
+@keyframes banin{from{clip-path:polygon(50% 0,50% 0,50% 50%,50% 100%,50% 100%,50% 50%)}}
+@keyframes banout{to{opacity:0;transform:translate(-50%,-10px)}}
+/* 風の管に目盛り */
+#h_windbox .bar{background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(35,31,26,.55) 9px 10px)}
+/* 海図の画面 */
+.mapcard{width:min(760px,100%);max-height:calc(100dvh - 24px)}
+.mapwrap{position:relative}
+#mapcv{width:100%;height:min(56dvh,540px);touch-action:none;cursor:grab}
+.mapzoom{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mapzoom button{flex:1;min-height:42px;min-width:44px;padding:4px 8px;font-size:15px}
+.legend span{font-family:var(--mincho)}
+#updbtn{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:30%;min-height:44px;padding:6px 16px;white-space:nowrap}
+
+/* 旗 */
+.flagget img.flagimg{display:block;width:min(260px,80%);margin:10px auto 6px;box-shadow:0 0 0 1px var(--ink),0 0 0 4px var(--paper),0 0 0 5px var(--ink);transform-origin:left center;animation:flagwave 2.4s ease-in-out infinite}
+@keyframes flagwave{0%,100%{transform:perspective(400px) rotateY(0) skewY(0)}50%{transform:perspective(400px) rotateY(-8deg) skewY(-1.5deg)}}
+.flagget p{font-weight:600;margin:6px 0}
+.flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-height:84px;font:600 11px/1.25 var(--mincho);text-align:center}
+.fl img{width:100%;max-width:84px;aspect-ratio:60/39;display:block;box-shadow:0 0 0 1px var(--ink)}
+.fl.on{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--ink);font-weight:800}
+.fl.on span::before{content:"掲げ中・";color:var(--vermilion)}
+.fl.no{box-shadow:inset 0 0 0 1px rgba(35,31,26,.35);color:#a8987a;justify-content:center}
+.fl .q{font:400 22px/1 var(--disp);font-style:normal;color:#b8a882}
+/* 海賊旗：棚では金の縁と光、手に入れた時は暗転と金の光 */
+.fl.rare{grid-column:1/-1;background:linear-gradient(120deg,#1c1a18,#2e2a24 45%,#1c1a18);color:#f2d891;box-shadow:inset 0 0 0 2px #c9a04a,inset 0 0 0 4px #1c1a18,inset 0 0 0 5px #c9a04a;position:relative;overflow:hidden}
+.fl.rare img{max-width:120px;box-shadow:0 0 0 1px #c9a04a,0 0 14px rgba(242,216,145,.45)}
+.fl.rare::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,236,170,.35) 50%,transparent 60%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+.fl.rare.no{color:#c9a04a}.fl.rare .q{color:#c9a04a}
+.rarity{font:400 14px/1 var(--disp);font-style:normal;letter-spacing:.3em;color:#f2d891}
+#event.rareev{background:rgba(8,6,4,.82)}
+#event.rareev .card{background:radial-gradient(circle at 50% 35%,#3a3020,#14110d 70%);color:#f3ead6;border-image:none;border:2px solid #c9a04a;box-shadow:inset 0 0 0 4px #14110d,inset 0 0 0 5px #c9a04a,0 0 40px rgba(242,216,145,.35);overflow:hidden;animation:sheet .22s cubic-bezier(.2,.9,.3,1),rareshake .5s .22s}
+@keyframes rareshake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+#event.rareev .card h2{color:#f2d891}#event.rareev .card h2::before,#event.rareev .card h2::after{filter:invert(.85) sepia(1) saturate(2)}
+#event.rareev .card .muted{color:#c9b48a}
+.kqletter{display:block;width:100%;max-width:340px;margin:8px auto 0;border:1px solid #231f1a;box-shadow:0 2px 6px rgba(35,31,26,.35)}
+.kqbox{text-align:center}
+#event.rareev .flagget .sub{display:block;margin:-4px 0 6px;font-family:"Zen Antique",serif;font-size:17px;letter-spacing:.12em;color:#e9dcc0}
+#event.rareev .card .rarity{display:block;font-size:20px;margin:4px 0 2px;background:linear-gradient(90deg,#c9a04a,#fff2c0,#c9a04a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:goldtext 1.6s linear infinite}
+@keyframes goldtext{to{background-position:-200% 0}}
+#event.rareev .flagimg{box-shadow:0 0 0 2px #c9a04a,0 0 30px rgba(242,216,145,.6)}
+.flagget.rare{position:relative}
+.flagget.rare .rays{position:absolute;left:50%;top:48%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(242,216,145,.16) 0 8deg,transparent 8deg 24deg);border-radius:50%;animation:spin 14s linear infinite;pointer-events:none;-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%)}
+.flagget.rare>*:not(.rays){position:relative}
+@keyframes spin{to{transform:rotate(360deg)}}
+#event.rareev button{background:#1c1a18;color:#f2d891;box-shadow:inset 0 0 0 1px #c9a04a}
+#event.rareev button.primary{background:linear-gradient(#d8b25a,#a8822a);color:#1c1a18;box-shadow:inset 0 0 0 1px #1c1a18,inset 0 0 0 4px rgba(255,240,200,.5),inset 0 0 0 5px #1c1a18}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#praise.pop,#bang.show{opacity:1}}
+
+/* ---- 漁法 ---- */
+#actrow{display:flex;gap:8px;align-items:center;justify-content:center}
+#act2{display:none;font:400 15px/1 var(--disp);padding:10px 12px;letter-spacing:.06em;white-space:nowrap;pointer-events:auto;background:var(--sheet);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper)}
+#actrow:has(#act2.show) #act{padding:8px 14px;letter-spacing:.08em}
+#act2.show{display:inline-flex;align-items:center;gap:6px}
+#act2 svg{width:22px;height:22px}
+#gear{display:flex;position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 92px);flex-direction:column;gap:6px;pointer-events:auto}
+.gearbtn{display:flex;align-items:center;gap:4px;font:400 13px/1 var(--disp);padding:7px 9px;background:var(--sheet);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper);letter-spacing:.04em}
+.gearbtn svg{width:18px;height:18px}
+.gearbtn.on{background:#e7d9b5;box-shadow:inset 0 0 0 2px var(--minium),inset 0 0 0 4px var(--paper)}
+.gearbtn.ready{animation:gearglow 1.2s ease-in-out infinite}
+@keyframes gearglow{50%{box-shadow:inset 0 0 0 2px var(--verdigris),inset 0 0 0 4px var(--paper),0 0 10px rgba(93,138,108,.8)}}
+#stamp{white-space:nowrap;position:fixed;z-index:7;left:50%;top:22%;transform:translate(-50%,-50%) rotate(-8deg);font:400 46px/1 var(--disp);color:var(--vermilion);letter-spacing:.12em;padding:6px 18px;border:4px double var(--vermilion);background:rgba(235,226,204,.9);display:none;pointer-events:none}
+#stamp.pop{display:block;animation:stamp .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(2.4)}40%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.95)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
+.multi{list-style:none;padding:0;margin:8px 0;text-align:left}
+.multi li{display:flex;justify-content:space-between;border-bottom:1px dotted rgba(35,31,26,.35);padding:4px 2px;font-weight:700}
+  #port .likewhy { margin: 2px 0 6px; font-size: 13px; color: #7a4a22; font-weight: 700; }
+  #port .like { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: #c4372c; color: #fff; font-size: 11px; font-style: normal; }
+
+/* ---- 色の役割（60-30-10）：紙が 6、墨と区分の顔料の薄塗りが 3、朱（主な操作）が 1 ---- */
+/* 区分の見出し：顔料の薄塗りの帯と左の色票。依頼＝緑青、報告・記録＝黄土、売る・魚＝藍、買う・旗＝鉛丹、強化・装飾＝セピア、うわさ＝紫 */
+.card h3[data-s]{--sc:var(--sepia);margin:16px -10px 6px;padding:7px 10px 6px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--sc) 26%,transparent),color-mix(in srgb,var(--sc) 6%,transparent) 80%,transparent);box-shadow:inset 5px 0 0 var(--sc);color:color-mix(in srgb,var(--sc) 55%,#000);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.card h3[data-s] .muted{color:color-mix(in srgb,var(--sc) 45%,#3a3026)}
+.card h3[data-s=quest]{--sc:#4f7f60}.card h3[data-s=done]{--sc:#4f7f60}
+.card h3[data-s=report]{--sc:#a77a2c}
+.card h3[data-s=sell]{--sc:#3d5f80}
+.card h3[data-s=buy]{--sc:#b8553a}
+.card h3[data-s=up]{--sc:#5b4a36}
+.card h3[data-s=rumor]{--sc:#6b5577}
+/* 行の操作ボタン：区分と同じ顔料の薄塗りに、同じ色の枠と濃い字（中くらいの強さ） */
+.card button[data-p],.card button[data-h]{--bc:var(--sepia)}
+.card button[data-p=accept],.card button[data-h=eat]{--bc:#4f7f60}
+.card button[data-p=report]{--bc:#a77a2c}
+.card button[data-p=sell],.card button[data-p=sellall]{--bc:#3d5f80}
+.card button[data-p=buy]{--bc:#b8553a}
+.card button[data-p=up]{--bc:#5b4a36}
+.card button[data-p=rumor]{--bc:#6b5577}
+.card button[data-h=drop],.card button[data-h=quit]{--bc:#7a6a58}
+.card button[data-p]:not(.primary),.card button[data-h=eat],.card button[data-h=drop],.card button[data-h=quit]{background:var(--tex),linear-gradient(color-mix(in srgb,var(--bc) 24%,var(--paper)),color-mix(in srgb,var(--bc) 24%,var(--paper)));color:color-mix(in srgb,var(--bc) 60%,#000);box-shadow:inset 0 0 0 1.5px var(--bc),inset 0 0 0 4px rgba(235,226,204,.5),inset 0 0 0 5px color-mix(in srgb,var(--bc) 60%,transparent);font-weight:800}
+/* 押せない時は塗りを消して点線に（色だけに頼らず形でも分ける） */
+.card button:disabled,.card button[data-p]:disabled{opacity:1;background:transparent!important;color:rgba(35,31,26,.38)!important;box-shadow:inset 0 0 0 1px rgba(35,31,26,.3)!important;outline:1px dashed rgba(35,31,26,.35);outline-offset:-5px}
+/* 主な操作（出港・航海にもどる・航海に出る）：朱の塗りに紙色の字。画面に一つだけ */
+button.primary{background:var(--tex),linear-gradient(#a8352a,#a8352a);color:#f6ecd4;box-shadow:inset 0 0 0 1px #3a120c,inset 0 0 0 4px rgba(246,236,212,.55),inset 0 0 0 5px #3a120c;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+button.primary:active{background:var(--tex),linear-gradient(#8f2c23,#8f2c23)}
+/* 出港などは下に貼りつけて、いつでも押せるように */
+.card .btns.dock{position:sticky;bottom:-20px;margin:14px -18px -20px;padding:10px 18px 14px;background:linear-gradient(transparent,var(--paper) 30%);z-index:2}
+/* 値段と金貨：金の丸印と濃い黄土の数字 */
+.card .item .pr{color:#6e4a12;font-size:19px}
+.card .item .pr::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:4px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f0d68a,#b8862e);box-shadow:0 0 0 1px #6e4a12;vertical-align:.02em}
+.card .money{display:flex;align-items:center;gap:6px;color:#6e4a12}
+.coin{display:inline-block;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f4dc95,#b8862e);box-shadow:0 0 0 1.5px #6e4a12,inset 0 0 0 3px rgba(255,240,200,.35)}
+/* お礼の行は緑青で、依頼の内容と分ける */
+.item .nm em.rw{color:#3d6a4e}
+/* 行の読み分け：一行おきにごく薄い地 */
+.card .list>.item:nth-child(even){background:rgba(35,31,26,.035)}
+/* 見切り：上下の黒帯で場を締める。結果は秒数を大きく一瞬で出す */
+#duelbars{position:fixed;inset:0;pointer-events:none;z-index:4}
+#duelbars::before,#duelbars::after{content:"";position:absolute;left:0;right:0;height:9vh;background:var(--ink);transform:scaleY(0);transition:transform .22s ease-out}
+#duelbars::before{top:0;transform-origin:top}
+#duelbars::after{bottom:0;transform-origin:bottom}
+body.duel #duelbars::before,body.duel #duelbars::after{transform:scaleY(1)}
+#mikiri{position:fixed;left:50%;top:60%;z-index:8;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(1.25);transition:opacity .08s,transform .12s cubic-bezier(.2,1.6,.4,1)}
+#mikiri.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#mikiri b,#mikiri span,#mikiri em{color:var(--paper);text-shadow:0 0 1px var(--ink),0 0 2px var(--ink),0 0 4px var(--ink),0 2px 0 var(--ink)}
+#mikiri b{font:400 40px/1.1 var(--disp);letter-spacing:.12em}
+#mikiri span{font:400 72px/1 var(--disp);font-variant-numeric:tabular-nums}
+#mikiri span small{font-size:26px;margin-left:4px}
+#mikiri em{font:400 15px/1.4 var(--disp);font-style:normal;letter-spacing:.08em}
+#mikiri.win b{color:#f3d27a}
+#mikiri.lose b{color:#f0a08a}
+/* 投網の束：下へ置き、指でつかんで上へはじく */
+#netball{position:fixed;left:calc(50% - 48px);bottom:calc(env(safe-area-inset-bottom) + 200px);width:96px;height:96px;z-index:7;display:none;pointer-events:none;border-radius:50%;background-size:contain;transition:transform .2s ease-out}
+#netball.show{display:block}
+#netball.held,#netball.fly{transition:none}
+#netball.held{filter:drop-shadow(0 6px 6px rgba(35,31,26,.45))}
+#netball.curve{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ochre),0 0 22px var(--ochre)}
+/* 押しやすさ：押せる物は高さ44px以上（設定の行・つまみ、港の小さなボタン） */
+.card button[data-p],.card button[data-h]{min-height:44px}
+#settings label.row{min-height:44px}
+#settings input[type=range]{height:44px}
+/* 見切りの間は上の表示を消す（黒帯に半分かくれて見苦しいため）。説明の札は改行を活かす */
+#hud .top{transition:opacity .2s}
+body.duel #hud .top{opacity:0;pointer-events:none}
+#fmsg{white-space:pre-line}
+/* 腕試しの札（残り時間・無事な割合）と、順位の判子（金銀銅は色＋文字） */
+#trial{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 124px);z-index:5;display:none;flex-direction:column;gap:2px;max-width:min(52vw,204px);padding:6px 10px 8px;background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 0 0 3px var(--sheet),0 0 0 4px var(--ink);pointer-events:none}
+#trial.show{display:flex}
+#trial b{font:400 13px/1.3 var(--disp);letter-spacing:.04em}
+#trial b,#trial span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trial span{font:400 19px/1.2 var(--disp);font-variant-numeric:tabular-nums}
+#trial i{display:block;height:7px;border:1px solid var(--ink);background:var(--paper);overflow:hidden}
+#trial u{display:block;height:100%;background:var(--verdigris);transform-origin:left;transition:transform .2s linear}
+#trial.warn u{background:var(--vermilion)}
+#trial.warn span{color:var(--vermilion)}
+@media (prefers-reduced-motion:no-preference){#trial.warn{animation:trialwarn .5s steps(2) infinite}}
+@keyframes trialwarn{50%{box-shadow:inset 0 0 0 1px var(--vermilion),0 0 0 3px var(--sheet),0 0 0 4px var(--vermilion)}}
+.seal{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:400 18px/1 var(--disp);font-style:normal;border:2px solid var(--sepia);color:var(--sepia);background:var(--paper);transform:rotate(-8deg)}
+.seal.r1{border-color:#8a5a2b;color:#8a5a2b;background:#ead2b0}
+.seal.r2{border-color:#5f6a72;color:#3f4a52;background:#dfe4e6}
+.seal.r3{border-color:#a8771a;color:#7a5410;background:#f3d27a}
+.seal.big{width:84px;height:84px;font-size:40px;border-width:3px}
+.trialres{display:flex;align-items:center;gap:14px;text-align:left;margin:10px 0}
+.trialres p{margin:3px 0}
+.trialcard{margin:10px 0;padding:8px 12px;box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper)}
+.trialcard h2{font-size:22px;margin:2px 0}
+.card h3[data-s=trial]{--sc:#b5532c}
+.item .xtra{color:var(--vermilion)}
+body:has(#trial.show) #areaban{margin-top:64px}
+.card [hidden]{display:none!important}
+/* 幅のせまい画面（360px 未満）：腕試しの札が出ている間、目標の札は1行に収めて重ならないようにする。札の文字も少し小さく */
+@media (max-width:359px){
+body:has(#trial.show) .chip.goal{max-width:calc(100vw - 206px);box-sizing:border-box;overflow:hidden}
+body:has(#trial.show) #h_goal{min-width:0;flex:1}
+body:has(#trial.show) #h_goal{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trial{max-width:56vw}
+#trial b{font-size:12px;letter-spacing:0}
+#trial span{font-size:17px}
+}
+/* 無人島のキャンプ：航海の表示をすべて隠し、焚き火の場面だけにする */
+#camp{position:fixed;inset:0;z-index:5;display:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.camp #camp{display:block}
+body.camp #hud,body.camp #gear,body.camp #trial,body.camp #region,body.camp #areaban,body.camp #hint,body.camp #updbtn,body.camp #praise,body.camp #fishui{display:none!important}
+#campfade{position:absolute;inset:0;background:#0b0907;opacity:0;pointer-events:none;transition:opacity .4s ease}
+#campfade.on{opacity:1;transition-duration:.25s}
+#campback{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 12px);min-height:46px;padding:6px 16px 6px 10px;display:flex;align-items:center;gap:8px;transition:opacity .8s}
+#campback svg{width:22px;height:22px}
+#camp.quiet #campback,#camp.quiet #ukebtn{opacity:.32}
+#campname{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 84px);transform:translateX(-50%);display:none;pointer-events:none;text-align:center;background:var(--sheet);color:var(--ink);padding:8px 34px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 50%,100% 100%,0 100%,14px 50%);box-shadow:inset 0 1px 0 var(--ink),inset 0 -1px 0 var(--ink),inset 0 4px 0 var(--paper),inset 0 5px 0 rgba(35,31,26,.45),inset 0 -4px 0 var(--paper),inset 0 -5px 0 rgba(35,31,26,.45);white-space:nowrap}
+#campname.show{display:block;animation:banin .5s cubic-bezier(.2,.9,.3,1) .35s backwards,banout .4s ease-in 3.4s forwards}
+#campname small{display:block;font:600 13px var(--mincho);letter-spacing:.3em;color:var(--sepia)}
+#campname b{display:block;font:400 24px/1.25 var(--disp);letter-spacing:.2em}
+#campmsg{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box;background:var(--sheet);color:var(--ink);font:400 20px/1.4 var(--disp);letter-spacing:.08em;padding:10px 18px 11px 14px;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.45);display:flex;align-items:center;gap:12px;opacity:0;transition:opacity .35s;pointer-events:none}
+#campmsg.show{opacity:1}
+#campmsgi{flex:none;display:flex}#campmsgi svg{width:32px;height:32px}
+#campmsg small{display:block;font:600 14px/1.45 var(--mincho);letter-spacing:.02em;color:var(--sepia)}
+#campheat{display:none;height:7px;margin-top:7px;background:rgba(35,31,26,.14);box-shadow:inset 0 0 0 1px var(--ink)}
+#campheati{display:block;height:100%;width:0;background:var(--vermilion)}
+#ukebtn{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 12px);min-height:46px;min-width:108px;padding:6px 16px 6px 10px;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .8s}
+#ukebtn svg{width:24px;height:24px}#ukebtn .x{padding-left:6px}
+#uke{--uh:min(222px,31vh);position:absolute;left:0;right:0;bottom:0;transform:translateY(105%);visibility:hidden;transition:transform .22s cubic-bezier(.4,0,1,1),visibility 0s .22s}
+#uke.show{transform:none;visibility:visible;transition:transform .34s cubic-bezier(.2,1.15,.4,1)}
+#ukecv{display:block;width:100%;height:var(--uh);image-rendering:pixelated;touch-action:none;cursor:pointer}
+#ukechords{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:9px max(10px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(10px,env(safe-area-inset-left));background:var(--sheet);box-shadow:inset 0 1px 0 var(--ink),inset 0 4px 0 var(--paper2),inset 0 5px 0 var(--ink);padding-top:14px}
+#ukechords button{min-height:54px;padding:0;font:500 24px/1 var(--latin);letter-spacing:0;touch-action:none;background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#ukechords button[aria-pressed=true]{background:var(--vermilion);color:#fbf3df;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--vermilion),inset 0 0 0 4px #fbf3df}
+#ukechords button.pop{animation:ukepop .2s cubic-bezier(.2,1.4,.4,1)}
+@keyframes ukepop{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:none}}
+#ukehint{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 28px);text-align:center;background:var(--sheet);color:var(--ink);font:400 19px/1.4 var(--disp);letter-spacing:.08em;padding:8px 18px 9px;box-shadow:inset 0 0 0 1px var(--ink);opacity:0;transition:opacity .3s;pointer-events:none}
+#ukehint.show{opacity:1}#ukehint small{display:block;font:600 14px/1.45 var(--mincho);letter-spacing:.02em;color:var(--sepia)}
+#camp.ukeon #campmsg{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}
+@media (max-width:359px){#ukechords{gap:6px}#ukechords button{font-size:21px}#ukehint{font-size:17px}}
+@media (orientation:landscape) and (max-height:520px){#uke{--uh:42vh}#ukehint{bottom:auto;top:calc(env(safe-area-inset-top) + 10px - 100vh + 100%);top:calc(env(safe-area-inset-top) + 10px - 100dvh + 100%);font-size:17px}#ukechords{padding-top:11px;padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}#ukechords button{min-height:44px}#ukebtn{right:calc(env(safe-area-inset-right) + 12px)}#campmsg{top:calc(env(safe-area-inset-top) + 66px)!important}}
+/* 図鑑の一覧：小さな図版を2列に。押すと大きな図版 */
+.dex{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.dex .dx{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:0;padding:10px 4px 8px;background:#efe5cb;border-radius:0;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px #efe5cb,inset 0 0 0 4px rgba(35,31,26,.4);color:var(--ink);font:inherit}
+.dex .dx:active{transform:translateY(1px);filter:brightness(.96)}
+.dx canvas{display:block;width:min(128px,100%);height:auto;aspect-ratio:2;image-rendering:pixelated}
+.dx b{font:400 17px/1.2 var(--disp);letter-spacing:.1em}
+.dx em{font:500 12px/1.3 var(--mincho);font-style:normal;color:var(--sepia);text-align:center}
+.dx .num{position:absolute;left:8px;top:6px;font:italic 500 12px/1 var(--latin);color:var(--sepia)}
+.dx .now{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--disp);font-style:normal;color:var(--vermilion);box-shadow:inset 0 0 0 1.5px var(--vermilion);transform:rotate(-9deg)}
+.dx.no b{color:var(--sepia);letter-spacing:.2em}
+/* 図鑑の図版（博物図譜）：紙に細い二重の枠、上に図の番号と学名、絵、名前、覚え書き */
+#plate{z-index:9;align-items:center;background:rgba(24,19,14,.55)}
+.card.plate{padding:14px 14px 12px;width:min(400px,100%)}
+.pl-top{display:flex;justify-content:space-between;align-items:baseline;font:500 13px/1.2 var(--mincho);letter-spacing:.18em;color:var(--ink);padding:0 2px 6px}
+.pl-top i{font:italic 500 15px/1.2 var(--latin);letter-spacing:.02em}
+.pl-fig{position:relative;background:#efe5cb;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px #efe5cb,inset 0 0 0 4px rgba(35,31,26,.55);padding:8px 0 6px;display:flex;justify-content:center;overflow:hidden}
+.pl-fig canvas{display:block;image-rendering:pixelated}
+.pl-sec{position:absolute;font:500 11px/1 var(--mincho);letter-spacing:.1em;color:var(--sepia)}
+.pl-scale{position:absolute;font:italic 500 12px/1 var(--latin);color:var(--sepia)}
+.pl-now{position:absolute;right:2px;top:-4px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font:700 13px/1.15 var(--disp);letter-spacing:.06em;color:var(--vermilion);box-shadow:inset 0 0 0 2px var(--vermilion),inset 0 0 0 4px #efe5cb,inset 0 0 0 5px var(--vermilion);transform:rotate(-9deg);opacity:.9}
+.layer.show .pl-now{animation:stamp .26s cubic-bezier(.3,1.6,.5,1) .22s backwards}
+@keyframes stamp{0%{transform:rotate(-9deg) scale(1.9);opacity:0}60%{opacity:1}100%{transform:rotate(-9deg) scale(1);opacity:.9}}
+.pl-name{position:relative;text-align:center;font:400 30px/1.2 var(--disp);letter-spacing:.2em;margin:12px 0 0;padding-left:.2em}
+.pl-name::after{content:"";display:block;width:52%;height:5px;margin:8px auto 0;border-top:1px solid var(--ink);border-bottom:1px solid rgba(35,31,26,.45)}
+.pl-info{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:12px 6px 4px;font:500 15px/1.45 var(--mincho)}
+.pl-info dt{color:var(--ink);opacity:.8;font-size:13px;letter-spacing:.08em;white-space:nowrap;padding-top:1px}
+.pl-info dd{margin:0;font-weight:700}.pl-info dd b{font:700 20px/1 var(--latin)}
+.pl-info dd u{text-decoration:none;box-shadow:inset 0 -2px 0 var(--vermilion)}
+.pl-hint{text-align:center;font:500 15px/1.6 var(--mincho);color:var(--sepia);margin:10px 8px 6px}
+.card.plate.unk .pl-name{color:var(--sepia);letter-spacing:.3em}
+.card.plate .btns.h button{flex:0 0 54px;font:400 24px/1 var(--latin);padding:0}.card.plate .btns.h button.pri{flex:1;font:inherit;font-weight:700}
+@media (prefers-reduced-motion:reduce){.layer.show .pl-now{animation:none}}
+@media (max-width:359px){#campmsg{font-size:17px;letter-spacing:.03em;gap:9px;padding-left:11px}#campmsgi svg{width:26px;height:26px}}
+/* 横向きで背の低い画面：案内が火に重ならないよう、右上へ寄せる */
+@media (orientation:landscape) and (max-height:520px){#campmsg{bottom:auto;left:auto;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 12px);transform:none;max-width:46vw}#campname{top:calc(env(safe-area-inset-top) + 8px);left:calc(env(safe-area-inset-left) + 164px);transform:none}}
+/* ===== 画面の作り直し（Inspicado で見た地図アプリの航行画面に倣った配置）=====
+   上：いまの目標を1本の帯に（Google マップの「次の案内」）。腕試し中は札が主役になり、目標は下に小さく（「その次」）
+   右：小さな地図の下に、丸い道具ボタンを縦に並べる（地図アプリの右の丸ボタン列）
+   下：行動ボタンは浮かせ、計器・海域名・金貨・海図・船倉を1本の帯にまとめる（地図アプリの下の帯） */
+#hud .top{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:start;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 0}
+#hud .nav{display:flex;flex-direction:column;gap:6px;min-width:0}
+#navban{display:flex;flex-direction:column;align-items:stretch;gap:1px;max-width:none;width:100%;box-sizing:border-box;padding:6px 10px 7px;white-space:normal}
+#navlbl{font:600 12px/1.2 var(--mincho);letter-spacing:.2em;color:var(--sepia)}
+#navban .navrow{display:flex;align-items:flex-start;gap:6px;min-width:0}
+#navban .navrow svg{width:18px;height:18px;margin-top:3px;color:var(--vermilion)}
+#h_goal{font:400 16px/1.35 var(--disp);letter-spacing:.04em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
+#trial{position:static!important;max-width:none!important;width:100%;box-sizing:border-box;order:-1}
+#trial b{font-size:12px}
+#trial span{font-size:20px}
+/* 幅のせまい画面では小さな地図を縮め、目標の帯の幅をあける */
+@media (max-width:399px){#hud .side .bezel{zoom:.8}}
+@media (max-width:359px){#hud .side .bezel{zoom:.68}#hud .top{gap:6px}#trial b{white-space:normal}#trial span{font-size:17px!important}}
+/* 腕試し・急ぎの依頼の札があるときは、目標の帯は1行に縮める */
+body:has(#trial.show) #navban{padding:4px 10px}
+body:has(#trial.show) #navlbl{display:none}
+body:has(#trial.show) #h_goal{font-size:13px;-webkit-line-clamp:1}
+body:has(#trial.show) .chip.goal{max-width:none}
+#hud .side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#hud .fabs{display:flex;flex-direction:column;align-items:center;gap:10px;align-self:flex-end;margin-right:6px}
+#globeBtn{width:48px;height:48px;min-height:48px}
+#gear{position:static!important;flex-direction:column;gap:10px;align-items:center}
+.gearbtn{flex-direction:column;justify-content:center;gap:2px;width:52px;min-height:52px;padding:5px 2px;border-radius:50%;font-size:11px;line-height:1.05;letter-spacing:0;text-align:center}
+.gearbtn svg{width:20px;height:20px}
+#region{position:static!important;display:block;padding:0;background:none!important;clip-path:none!important;box-shadow:none!important;font:400 13px/1.3 var(--disp);letter-spacing:.14em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* 下の帯 */
+#hud .bottom{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0}
+#hud .bottom .mid{padding:0 12px;gap:8px}
+#hud .sheet{pointer-events:auto;display:grid;grid-template-columns:auto minmax(0,1.15fr) minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px calc(env(safe-area-inset-bottom) + 8px);background:var(--sheet);color:var(--ink);box-shadow:0 -1px 0 var(--ink),0 -4px 0 var(--paper),0 -5px 0 rgba(35,31,26,.45),0 -8px 14px rgba(0,0,0,.18)}
+#hud .sheet #h_windbox{position:relative;width:34px;height:54px;padding:3px;box-shadow:inset 0 0 0 1px var(--ink);margin-top:14px}
+#hud .sheet #h_windbox .lbl{top:-17px;font-size:13px;text-shadow:none}
+#hud .sheet #h_gaugebox{background:none;box-shadow:none;padding:0;grid-template-columns:52px minmax(0,1fr);gap:2px 8px}
+#hud .sheet #h_gaugebox.danger{background:var(--tex),linear-gradient(rgba(178,58,42,.75),rgba(178,58,42,.75)),var(--paper);padding:4px;margin:-4px}
+#hud .sheet .dial{width:52px;height:30px}
+#hud .sheet #h_gaugelbl{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .sheet .stats{display:flex;flex-direction:column;gap:3px;min-width:0;border-left:1px solid rgba(35,31,26,.35);padding-left:8px}
+#hud .sheet .nums{display:flex;flex-wrap:wrap;gap:2px 10px}
+#hud .sheet .num{display:inline-flex;align-items:center;gap:4px;font:600 17px/1.15 var(--latin),var(--mincho);font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .sheet .num svg{width:16px;height:16px}
+#hud .sheet .num:first-child svg{color:var(--ochre)}
+#hud .sheet #holdBtn{width:56px;height:56px}
+#hud.busy .sheet{pointer-events:none}
+#hint{bottom:calc(env(safe-area-inset-bottom) + 168px)}
+@media (max-width:359px){
+ #hud .sheet{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}
+ #hud .sheet .stats{grid-column:1 / 3;grid-row:2;flex-direction:row;align-items:center;gap:10px;border-left:0;padding-left:0;border-top:1px solid rgba(35,31,26,.35);padding-top:4px}
+ #hud .sheet #holdBtn{grid-row:1 / 3;grid-column:3}
+ #h_goal{font-size:14px}
+}
+/* 港の画面：上に固定の見出し（港名・金貨）と4つのタブ（Inspicado で見た Forest の店・Allset の品書きに倣う）。中身はタブごとに分け、出港は下に固定 */
+:is(#port,#hold) .card{padding-top:0}
+:is(#port,#hold) .phead{position:sticky;top:0;z-index:3;margin:0 -18px 6px;padding:14px 14px 0;background:var(--sheet);box-shadow:0 1px 0 var(--ink),0 6px 10px -6px rgba(35,31,26,.35);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px}
+:is(#port,#hold) .ptitle{min-width:0;text-align:left}
+:is(#port,#hold) .ptitle small{display:block;font:600 12px/1.3 var(--mincho);letter-spacing:.18em;color:var(--sepia)}
+:is(#port,#hold) .ptitle h2{justify-content:flex-start;margin:0;font-size:clamp(20px,6vw,25px)}
+:is(#port,#hold) .ptitle h2::before,:is(#port,#hold) .ptitle h2::after{display:none}
+:is(#port,#hold) .phead .money{font-size:19px;padding:5px 11px;box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper);background:var(--sheet);white-space:nowrap}
+:is(#port,#hold) .phead .likewhy{grid-column:1 / -1;margin:2px 0 0;font-size:13px}
+:is(#port,#hold) .ptabs{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,1fr);margin:10px -14px 0;border-top:1px solid rgba(35,31,26,.35)}
+:is(#port,#hold) .ptabs button{position:relative;min-height:46px;padding:6px 2px 8px;border:0;border-radius:0;background:transparent;color:var(--sepia);box-shadow:none;font:400 16px/1.1 var(--disp);letter-spacing:.06em;display:flex;align-items:center;justify-content:center;gap:4px;transition:color .12s}
+:is(#port,#hold) .ptabs button[aria-selected=true]{color:var(--ink);background:linear-gradient(var(--vermilion),var(--vermilion)) bottom/72% 3px no-repeat}
+:is(#port,#hold) .ptabs button b{min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--vermilion);color:var(--paper);font:600 12px/18px var(--latin);text-align:center}
+:is(#port,#hold) .ptabs button:active{background-color:rgba(35,31,26,.08)}
+:is(#port,#hold) .ptab[hidden]{display:none}
+:is(#port,#hold) .ptab>h3:first-child,:is(#port,#hold) .ptab>.trialcard:first-child{margin-top:8px}
+/* 港と船倉のカードは高さを固定し、タブを替えても見出しの位置が動かないようにする */
+:is(#port,#hold).panel{align-items:center}
+:is(#port,#hold) .card{height:min(780px,calc(100% - env(safe-area-inset-top) - 10px));display:flex;flex-direction:column}
+:is(#port,#hold) .card>.btns.dock{margin-top:auto}
+:is(#port,#hold) .card>*{flex-shrink:0}
+#hold .phead{grid-template-columns:1fr}
+#hold .phead h2{margin:0 0 2px}
+#hold .phead>p{text-align:center}
+/* 出来事の札：画面の下に寄せ、上に海が見えるようにする（地図アプリの場所の札に倣う）。選択肢が2つなら横に並べる。特別な札（.rareev）は今まで通り中央 */
+#event.panel:not(.rareev){align-items:flex-end;background:linear-gradient(rgba(35,31,26,0),rgba(35,31,26,.5) 45%)}
+#event:not(.rareev) .card{width:min(440px,100%);max-height:calc(100% - env(safe-area-inset-top) - 60px)}
+.card .btns.two{flex-direction:row}
+.card .btns.two button{flex:1 1 0;min-width:0;white-space:nowrap;font-size:15px;letter-spacing:0;padding-left:4px;padding-right:4px}
+@media (max-width:359px){.card .btns.two{flex-direction:column}}
+/* 海図：拡大・縮小・全体・船の位置は、地図の右に丸いボタンで縦に並べる（地図アプリの右の丸ボタン列） */
+.mapzoom{position:absolute;right:10px;top:10px;flex-direction:column;gap:8px;margin:0}
+.mapzoom button{flex:none;width:46px;height:46px;min-height:46px;min-width:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 4px var(--paper),inset 0 0 0 5px var(--ink),0 2px 6px rgba(35,31,26,.3)}
+.mapzoom button svg{width:24px;height:24px}
+.mapzoom button:active{transform:scale(.94)}
+.legend{gap:4px 14px}
+/* 設定：まとまりごとの見出しと、1行ずつの項目。オン・オフはスイッチ */
+.setcard .sgh{margin:14px 0 6px;font-size:14px;letter-spacing:.2em;color:var(--sepia);background:none}
+.setcard .sgroup{box-shadow:inset 0 0 0 1px var(--ink);background:rgba(255,255,255,.18)}
+.setcard .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 12px;box-sizing:border-box;margin:0;font:400 16px/1.3 var(--disp);letter-spacing:.04em;cursor:pointer}
+.setcard .srow+.srow{border-top:1px solid rgba(35,31,26,.3)}
+.setcard .srow.col{flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px;cursor:default}
+.setcard .sl{min-width:0}
+.setcard .sl em{display:block;font:600 13px/1.35 var(--mincho);font-style:normal;color:var(--sepia);letter-spacing:0}
+.setcard .sv{flex:none;font:600 14px/1 var(--mincho);color:var(--vermilion)}
+.setcard .sv.ok{color:var(--verdigris)}
+.setcard .rng{display:flex;align-items:center;gap:10px}
+.setcard .rng input{flex:1;min-height:44px}
+.setcard .note{font:600 12px/1.4 var(--mincho);font-style:normal;color:var(--sepia)}
+.setcard .meter{margin:0}
+input.switch{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:52px;height:30px;margin:0;border-radius:15px;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--ink);cursor:pointer;transition:background .15s ease-out}
+input.switch::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--ink);transition:transform .15s ease-out}
+input.switch:checked{background:var(--verdigris)}
+input.switch:checked::after{transform:translateX(22px);background:var(--paper)}
+input.switch:focus-visible{outline:2px solid var(--vermilion);outline-offset:2px}
+/* タイトル：始める操作は画面の下の帯にまとめる（航海中の下の帯と同じ形）。主ボタンを大きく1つ、ほかは控えめに */
+#title{padding-bottom:0;padding-left:0;padding-right:0}
+#title h1{margin-left:20px;margin-right:20px}
+#title .tbox{width:100%;box-sizing:border-box;border:0;border-image:none;padding:14px 20px calc(env(safe-area-inset-bottom) + 14px);gap:10px;align-items:center;box-shadow:0 -1px 0 var(--ink),0 -4px 0 var(--paper),0 -5px 0 rgba(35,31,26,.45),0 -8px 14px rgba(0,0,0,.2)}
+#title .tbox>*{width:min(420px,100%)}
+#title .tbox #go{min-height:58px;font-size:22px}
+#title .tbox .row2 button{min-height:46px}
+#title .tbox .note{margin:0;font-size:12px;line-height:1.5;text-align:center}
+@media (orientation:landscape) and (max-height:560px){#title{padding-left:calc(env(safe-area-inset-left) + 24px);padding-right:calc(env(safe-area-inset-right) + 24px);padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}#title h1{margin:0}#title .tbox{width:min(380px,50%);box-shadow:inset 0 0 0 1px var(--ink),inset 0 0 0 3px var(--paper),inset 0 0 0 4px rgba(35,31,26,.45);padding:12px}}
+/* ひと休み：設定と同じ並べ方（見出し＋項目） */
+#pause .card{width:min(360px,100%)}
+/* 図鑑のます目：魚の絵を小さくし、名前と大きさがます目の外へはみ出さないようにする */
+.dex div{min-width:0}
+.dex div .sw{flex:none;width:44px;height:auto}
+.dex div span{min-width:0;white-space:normal;overflow-wrap:anywhere}
+/* 幅のせまい画面（360px 未満）の手直し */
+@media (max-width:359px){
+ #title h1{font-size:28px}
+ #hint{bottom:calc(env(safe-area-inset-bottom) + 196px)}
+ #hold .item{flex-wrap:wrap}
+ #hold .item .nm{flex:1 1 170px}
+ #hold .item button{margin-left:auto}
+ #hold .item button+button{margin-left:0}
+}
+/* 横向きで背の低い画面：目標の帯は幅を抑え、丸い道具ボタンは小さな地図の左に縦に並べる。港・船倉の見出しを詰める */
+@media (orientation:landscape) and (max-height:520px){
+ #hud .nav{max-width:420px}
+ #hud .side{flex-direction:row-reverse;align-items:flex-start}
+ #hud .fabs{margin-right:0}
+ #hud .sheet #h_windbox{height:40px;margin-top:12px}
+ :is(#port,#hold) .phead{padding-top:8px}
+ :is(#port,#hold) .ptabs{margin-top:4px}
+ :is(#port,#hold) .ptabs button{min-height:44px}
+ #port .ptitle small{display:none}
+}
+/* ドットで描くとき：小さく描いた絵を、にじませずに引きのばす */
+#c.px{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+/* 設定の「ドットの粗さ」：4つから1つを選ぶ */
+.setcard .seg{display:grid;grid-template-columns:repeat(4,1fr);box-shadow:inset 0 0 0 1px var(--ink)}
+.setcard .seg button{min-height:44px;padding:4px 2px;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--sepia);font:400 15px/1.1 var(--disp);letter-spacing:.02em}
+.setcard .seg button+button{border-left:1px solid rgba(35,31,26,.35)}
+.setcard .seg button[aria-checked=true]{background:var(--verdigris);color:var(--paper)}
+/* 海域名の幟：右の丸ボタンの列（幅およそ70px）に重ならないよう、残りの幅の中央に置き、長い名前は文字を詰める */
+#areaban{left:calc((100vw - 70px) / 2);max-width:calc(100vw - 88px);box-sizing:border-box;padding-left:24px;padding-right:24px}
+/* 発見・波乗りの文字：背景の岩や町に重なっても読めるよう、海域名と同じ紙の札に載せる */
+#praise b,#praise i{width:fit-content;max-width:calc(100vw - 48px);margin-left:auto;margin-right:auto;background:var(--sheet);color:var(--ink);text-shadow:none}
+body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226px))} /* 海域名の札と同時に出ても重ねない */
+#praise b{font-size:clamp(28px,8vw,40px);padding:7px 26px 8px;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 50%,100% 100%,0 100%,12px 50%)}
+#praise i{font:400 16px/1.3 var(--disp);letter-spacing:.08em;margin-top:3px;padding:3px 14px 4px}
+#areaban b{font-size:clamp(18px,5.9vw,25px);letter-spacing:.16em;margin-right:-.16em}
+@media (orientation:landscape) and (max-height:520px){#areaban{left:50%;max-width:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="touch"></div>
+
+<div id="loading"><div>ボトルシップ・ボヤージュ</div><div class="bar"><span id="loadbar"></span></div><div id="loadtxt">読み込み中…</div></div>
+
+<div id="title" class="layer">
+  <h1><span class="latin">Bottle Ship Voyage</span>ボトルシップ<br>ボヤージュ<small>白紙の海図を、自分の航海で描いていく</small></h1>
+  <div class="tbox">
+    <button id="go" class="primary">航海に出る</button>
+    <div class="row2"><button id="newBtn">最初から</button><button id="setBtn"><i data-icon="gear" class="ic"></i>設定</button></div>
+    <p class="note">はじめると、傾き・動き・マイクの<br>許可をたずねます。使えないときは指で操作できます。</p>
+  </div>
+</div>
+
+<div id="hud">
+  <!-- 上：一時停止／いまの目標（地図アプリの「次の案内」の帯）／小さな地図と、その下に縦に並ぶ丸い道具ボタン -->
+  <div class="top">
+    <button id="pauseBtn" class="round" aria-label="一時停止" data-icon="pause"></button>
+    <div class="nav">
+      <div id="navban" class="chip goal"><small id="navlbl">目標</small><span class="navrow"><i data-icon="goal" class="ic"></i><span id="h_goal"></span></span></div>
+      <div id="trial"><b id="trialnm"></b><span id="trialval"></span><i><u id="trialbar"></u></i></div>
+    </div>
+    <div class="side">
+      <div class="bezel"><canvas id="mini" width="224" height="224" aria-label="地図をひらく"></canvas><span class="n">北</span></div>
+      <div class="fabs">
+        <button id="globeBtn" class="round" aria-label="地球儀を見る" data-icon="globe"></button>
+        <div id="gear" style="display:none"><button id="driftBtn" class="gearbtn" aria-label="流し網"><i data-icon="drift" class="ic"></i><span id="driftlbl">流し網</span></button><button id="potBtn" class="gearbtn" aria-label="仕掛けカゴ"><i data-icon="pot" class="ic"></i><span id="potlbl">カゴ 3</span></button></div>
+      </div>
+    </div>
+  </div>
+  <!-- 下：主な行動ボタンは浮かせ、その下に計器と数字をまとめた帯（地図アプリの下の帯） -->
+  <div class="bottom">
+    <div class="mid">
+      <div id="actrow"><button id="act"><span id="acticon"></span><span id="actlbl"></span></button><button id="act2"><span id="act2icon"></span><span id="act2lbl"></span></button></div>
+      <div id="buff"><span id="buffnm"></span><span class="bb"><span id="buffbar"></span></span></div>
+    </div>
+    <div class="sheet">
+      <div id="h_windbox"><span class="lbl">風</span><div class="bar"><span id="h_wind"></span></div></div>
+      <div id="h_gaugebox"><div class="dial"><span id="h_needle"></span></div><span id="h_gaugelbl">傾き</span><div class="gbar"><span id="h_gauge"></span></div></div>
+      <div class="stats"><span id="region"></span><span class="nums"><span class="num"><i data-icon="coins" class="ic"></i><span id="h_money">0</span></span><span class="num"><i data-icon="chart" class="ic"></i><span id="h_pct">0%</span></span></span></div>
+      <button id="holdBtn" aria-label="船倉"><i data-icon="hold" class="ic big"></i><span id="h_hold">0/6</span></button>
+    </div>
+  </div>
+</div>
+<div id="toasts"></div>
+<div id="praise"></div>
+<div id="hint"></div>
+<div id="tapnext">タップで立て直す</div>
+<div id="bang">！</div>
+
+<div id="fishui">
+  <div id="fmsg"></div>
+  <button id="fishcancel">やめる</button>
+</div>
+<div id="netball"></div>
+<div id="duelbars"></div>
+<div id="mikiri"></div>
+<div id="stamp"></div>
+
+<div id="sketchui">
+  <div id="skframe"><i></i><i></i><i></i><i></i><span data-icon="brush"></span></div>
+  <div class="skbox"><div id="skmsg">名所を枠の中に</div><div class="skbar"><span id="skprog"></span></div><div id="skhow"></div></div>
+  <button id="skcancel">やめる</button>
+</div>
+<div id="areaban"></div>
+<div id="catch" class="layer"></div>
+<div id="camp">
+  <button id="campback"><span data-icon="sail"></span>船にもどる</button>
+  <div id="campname"></div>
+  <button id="ukebtn"></button>
+  <div id="uke"><div id="ukehint"></div><canvas id="ukecv" role="img" aria-label="ウクレレの弦"></canvas><div id="ukechords" role="group" aria-label="和音"></div></div>
+  <div id="campmsg"><span id="campmsgi"></span><div><div id="campmsgt"></div><div id="campheat"><i id="campheati"></i></div></div></div>
+  <div id="campfade"></div>
+</div>
+<div id="event" class="layer panel"></div>
+<div id="port" class="layer panel"></div>
+<div id="map" class="layer panel"></div>
+<div id="hold" class="layer panel"></div>
+<div id="plate" class="layer panel"></div>
+<div id="pause" class="layer panel"><div class="card"><h2>ひと休み</h2><div class="btns"><button class="primary" data-act="resume">つづける</button><button data-act="settings">設定</button><button data-act="title">タイトルへ</button></div><p class="muted" style="font-size:13px;margin:10px 0 0">記録は自動で保存されています。</p></div></div>
+<div id="settings" class="layer panel"></div>
+
+<script>window.__BUILD__="20261224054233";</script>
+<script src="game.js?v=20261224054233"></script>
+<script>
+// ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
