@@ -13,12 +13,12 @@
 <link rel="icon" href="icon-192.png">
 <title>ボトルシップ・ボヤージュ</title>
 <meta name="claude:search" content="瓶の中の帆船で地球儀の海を旅する、スマホ向けの航海ゲーム。傾きや長押しで船を進め、白紙の海図を埋め、港で依頼を受け、魚を釣って図鑑の図版を集める。手彩色の銅版地図のような紙と線の画面に、ドット絵の3Dの海。帆船の冒険・釣り・コレクションのゲーム。">
-<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.c5f45f9c.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.c5f45f9c.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.c5f45f9c.woff2) format("woff2")}
-@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.c5f45f9c.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.c5f45f9c.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.c5f45f9c.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.07fafa6b.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.07fafa6b.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.07fafa6b.woff2) format("woff2")}
+@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.07fafa6b.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.07fafa6b.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.07fafa6b.woff2) format("woff2")}</style>
 <style>
 /*
 VOICE: 冒険のはじまり。あたたかく、知らない海へのわくわく
@@ -813,8 +813,8 @@ body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226p
 <div id="pause" class="layer panel"><div class="card"><h2>ひと休み</h2><div class="btns"><button class="primary" data-act="resume">つづける</button><button data-act="settings">設定</button><button data-act="title">タイトルへ</button></div><p class="muted" style="font-size:13px;margin:10px 0 0">記録は自動で保存されています。</p></div></div>
 <div id="settings" class="layer panel"></div>
 
-<script>window.__BUILD__="20261224054233";</script>
-<script src="game.js?v=20261224054233"></script>
+<script>window.__BUILD__="20261224055504";</script>
+<script src="game.js?v=20261224055504"></script>
 <script>
 // ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
