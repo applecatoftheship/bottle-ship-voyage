@@ -1,8 +1,8 @@
 // ホーム画面のアプリ用：ゲームのファイルを端末に取っておき、通信なしでも遊べるようにする。
 // ・入口（index.html）と版の印（version.json）は、つながる時は必ず最新を取りに行く（更新がすぐ反映される）
 // ・それ以外（プログラム・模型・音・フォント）は版ごとの名前なので、取っておいた分をそのまま使う（毎回ダウンロードしない）
-const CACHE = "voyage-20261225014315";
-const CORE = ["./", "index.html", "game.js?v=20261225014315", "assets.p1.bin?v=20261225014315", "assets.p2.bin?v=20261225014315", "uke.wav?v=20261225014315", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/ShipporiMinchoB1-Medium.66b1d116.woff2", "fonts/ShipporiMinchoB1-Bold.66b1d116.woff2", "fonts/ShipporiMinchoB1-ExtraBold.66b1d116.woff2", "fonts/ZenAntique-Regular.66b1d116.woff2", "fonts/EBGaramondVF.66b1d116.woff2", "fonts/EBGaramond-ItalicVF.66b1d116.woff2", "fonts/KleeOne-SemiBold.66b1d116.woff2", "fonts/OFL.txt"];
+const CACHE = "voyage-20261225055121";
+const CORE = ["./", "index.html", "game.js?v=20261225055121", "assets.p1.bin?v=20261225055121", "assets.p2.bin?v=20261225055121", "uke.wav?v=20261225055121", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "fonts/ShipporiMinchoB1-Medium.965138b2.woff2", "fonts/ShipporiMinchoB1-Bold.965138b2.woff2", "fonts/ShipporiMinchoB1-ExtraBold.965138b2.woff2", "fonts/ZenAntique-Regular.965138b2.woff2", "fonts/EBGaramondVF.965138b2.woff2", "fonts/EBGaramond-ItalicVF.965138b2.woff2", "fonts/YujiSyuku-Regular.965138b2.woff2", "fonts/OFL.txt"];
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
