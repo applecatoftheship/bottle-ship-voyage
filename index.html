@@ -13,12 +13,13 @@
 <link rel="icon" href="icon-192.png">
 <title>ボトルシップ・ボヤージュ</title>
 <meta name="claude:search" content="瓶の中の帆船で地球儀の海を旅する、スマホ向けの航海ゲーム。傾きや長押しで船を進め、白紙の海図を埋め、港で依頼を受け、魚を釣って図鑑の図版を集める。手彩色の銅版地図のような紙と線の画面に、ドット絵の3Dの海。帆船の冒険・釣り・コレクションのゲーム。">
-<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.3dd74944.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.3dd74944.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.3dd74944.woff2) format("woff2")}
-@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.3dd74944.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.3dd74944.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.3dd74944.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.66b1d116.woff2) format("woff2")}
+@font-face{font-family:"Klee One";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/KleeOne-SemiBold.66b1d116.woff2) format("woff2")}</style>
 <style>
 /*
 VOICE: 冒険のはじまり。あたたかく、知らない海へのわくわく
@@ -746,6 +747,240 @@ body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226p
 #praise i{font:400 16px/1.3 var(--disp);letter-spacing:.08em;margin-top:3px;padding:3px 14px 4px}
 #areaban b{font-size:clamp(18px,5.9vw,25px);letter-spacing:.16em;margin-right:-.16em}
 @media (orientation:landscape) and (max-height:520px){#areaban{left:50%;max-width:none}}
+
+/* ===== 船長の帳面（灰青の方眼の航海日誌）：船倉・港・設定・ひと休み・航海日誌・図版 =====
+   手本：印刷された航海日誌の帳票（太い見出し＋小さな欄の名前＋罫、書き入れは手書き）、英国海軍の海図の題字（紋・大小の差のある題・細太の罫）
+   ・書体は 2 つ：刷られた物＝Zen Antique（紺）、書き入れた字と数字＝Klee One（青黒のペン字。傾けて、行ごとに少しずらす）
+   ・朱は「押すと事が進む物」だけ（判子の字と栞）。やめる・逃がすは紺。箱ボタンは使わず、操作は欄・判子・丸囲み
+   ・方眼は 12px。飾りは羅針図 1 つ */
+:is(#hold,#port,#pause,#settings,#log,#plate){--lg-paper:#d2dcde;--lg-paper2:#b3c0c6;--lg-print:#1b2a45;--lg-hand:#1d2a5e;--lg-pencil:#333e4a;--lg-red:#b03626;--lg-rule:rgba(27,42,69,.7);--hand:"Klee One","Shippori Mincho B1",serif;--num:"Klee One","Shippori Mincho B1",serif;
+--lg-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%232e5480'%3E%3Cpath d='M12 0V120M24 0V120M36 0V120M48 0V120M72 0V120M84 0V120M96 0V120M108 0V120M0 12H120M0 24H120M0 36H120M0 48H120M0 72H120M0 84H120M0 96H120M0 108H120' stroke-width='.5' stroke-opacity='.26'/%3E%3Cpath d='M60 0V120M0 60H120M0 0H120M0 0V120' stroke-width='.8' stroke-opacity='.36'/%3E%3C/g%3E%3C/svg%3E");
+--lg-fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75 .9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .18 0 0 0 0 .28 0 0 0 .2 0'/%3E%3C/filter%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .28 0 0 0 .7 -.22'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+--lg-ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='2' seed='3'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='9'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Cg filter='url(%23r)' fill='none' stroke='%236b4a22'%3E%3Ccircle cx='75' cy='75' r='52' stroke-width='3.2' stroke-opacity='.1'/%3E%3Ccircle cx='76' cy='74' r='49' stroke-width='7' stroke-opacity='.05'/%3E%3Cpath d='M30 50a52 52 0 0 1 60-26' stroke-width='5' stroke-opacity='.12'/%3E%3C/g%3E%3C/svg%3E");
+--lg-oval:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M52 4C80 3 97 14 96 30S78 57 49 56 3 46 4 29 22 5 56 5' fill='none' stroke='%23b03626' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+--lg-pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M50 5C79 3 96 15 95 31S76 57 47 56 4 45 5 28 24 4 58 7' fill='none' stroke='%231d2a5e' stroke-width='2.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")}
+:is(#hold,#port,#pause,#settings,#log,#plate).panel{padding:10px 8px;background:rgba(8,14,22,.84)}
+#settings.panel{background:rgba(8,14,22,.95)}
+body:has(:is(#log,#plate).show) #hold .btns.dock{visibility:hidden}
+:is(#hold,#port).panel{justify-content:flex-start}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card{width:min(400px,calc(100% - 22px));max-height:calc(100% - env(safe-area-inset-top) - 44px);margin:0 0 14px;overflow:visible;display:flex;flex-direction:column;border:0;border-image:none;border-radius:0 1px 1px 0;padding:14px 16px 34px 26px;color:var(--lg-print);position:relative;
+ background:linear-gradient(90deg,rgba(14,24,40,.5),rgba(20,32,52,.14) 8px,transparent 24px),var(--lg-ring) right -46px bottom 74px/150px no-repeat,radial-gradient(130% 95% at 62% 38%,transparent 60%,rgba(40,58,80,.24)),var(--lg-grid) 26px 0/120px 120px,var(--lg-fibre),var(--lg-paper);
+ box-shadow:1.5px 2px 0 -.5px #bcc8cc,3px 4px 0 -1px #a9b6bb,4.5px 6px 0 -1.5px #9aa8ae,-10px 7px 0 2px #16233a,7px 11px 0 2px #16233a,0 20px 44px rgba(0,0,0,.6)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card>*{flex-shrink:0}
+:is(#hold,#port) .card{width:min(400px,calc(100% - 50px));height:min(780px,calc(100% - env(safe-area-inset-top) - 10px));max-height:none;margin:0 0 0 8px;padding:0 0 24px;
+ background:linear-gradient(90deg,rgba(14,24,40,.5),rgba(20,32,52,.14) 8px,transparent 24px),var(--lg-ring) right -46px bottom 74px/150px no-repeat,radial-gradient(130% 95% at 62% 38%,transparent 60%,rgba(40,58,80,.24)),var(--lg-fibre),var(--lg-paper)}
+#port .card{background-position:0 0,left -60px bottom 150px,0 0,0 0,0 0}#settings .card,#log .card{background-position:0 0,right -70px top 120px,0 0,26px 0,0 0,0 0}#pause .card,#plate .card{background-position:0 0,right -200px bottom 0,0 0,26px 0,0 0,0 0}
+/* 糸綴じ：穴と、穴から穴へ渡る糸 */
+:is(#hold,#port,#pause,#settings,#log,#plate) .card::before{content:"";position:absolute;left:5px;top:18px;bottom:18px;width:6px;pointer-events:none;background-image:radial-gradient(ellipse 2px 2.6px at 3px 2.6px,#0b1220 70%,transparent 100%),linear-gradient(#e9e2cf 0 27px,transparent 27px);background-size:6px 64px,1.6px 64px;background-repeat:repeat-y;background-position:0 0,2.2px 5px;filter:drop-shadow(.6px .8px .5px rgba(0,0,0,.5))}
+/* 頁の頭：大きな題・書き入れの欄・羅針図 */
+:is(#hold,#port) .phead{position:relative;top:auto;margin:0;padding:14px 16px 0 26px;background:var(--lg-grid) 26px 0/120px 120px;box-shadow:none;display:block}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head{position:relative;padding:0 0 9px;margin:0 0 7px;border-bottom:2.5px solid var(--lg-print)}
+:is(#hold,#port) .lg-head{margin:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head::after{content:"";position:absolute;left:0;right:0;bottom:-6.5px;border-bottom:.8px solid var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head h2{display:block;margin:0 0 6px;padding:0;border:0;text-align:left;font:400 42px/1.05 var(--disp);letter-spacing:.16em;color:var(--lg-print);white-space:nowrap}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head h2:last-child{margin-bottom:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head h2.long{font-size:31px;letter-spacing:.06em}
+#port .lg-head h2{font-size:36px;letter-spacing:.1em}#port .lg-head h2.long{font-size:28px;letter-spacing:.04em}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head h2::before,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-head h2::after{display:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-over{display:block;margin:0 0 3px;font:400 13px/1.2 var(--disp);letter-spacing:.2em;color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-fields{margin:0;display:flex;flex-wrap:wrap;gap:0 18px;font:400 14px/1.5 var(--disp);letter-spacing:.06em;text-align:left;white-space:nowrap;color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-fields u,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-sum u{display:inline-block;min-width:32px;margin:0 3px;padding:0 3px;text-align:center;text-decoration:none;border-bottom:1px dotted var(--lg-print);font:600 24px/.9 var(--num);color:var(--lg-hand);transform:rotate(-5deg) skewX(-8deg) translateY(1px);letter-spacing:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-note{margin:6px 0 0;text-align:left;font:600 14px/1.4 var(--hand);color:var(--lg-hand);transform:skewX(-9deg);transform-origin:left}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-memo{margin:10px 0 0;text-align:left;font:600 13px/1.5 var(--hand);color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose{position:absolute;right:0;top:-2px;width:58px;height:58px;opacity:.5}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose .d{fill:var(--lg-print)}:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose .l{fill:none;stroke:var(--lg-print);stroke-width:.9;stroke-linejoin:round}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose .r{fill:none;stroke:var(--lg-print);stroke-width:1.3}:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose .r.t{stroke-width:.6}:is(#hold,#port,#pause,#settings,#log,#plate) .lg-rose .r.tk{stroke-width:3;stroke-dasharray:.7 4.6;opacity:.8}
+/* 見出し紙：頁の端から続く紙片。開いている頁の見出しは頁と同じ紙 */
+:is(#hold,#port) .ptabs{position:absolute;left:100%;top:96px;margin:0;border:0;display:flex;flex-direction:column;gap:3px;width:46px;grid-template-columns:none}
+:is(#hold,#port) .ptabs button{width:40px;min-height:76px;padding:8px 0;border-radius:0 2px 2px 0;writing-mode:vertical-rl;font:400 16px/1 var(--disp);letter-spacing:.2em;color:#e4ebee;background:var(--lg-fibre),#51627a;box-shadow:inset 4px 0 4px -3px rgba(8,14,24,.6);gap:5px;transition:width .12s}
+:is(#hold,#port) .ptabs button[aria-selected=true]{width:46px;color:var(--lg-print);background:var(--lg-fibre),var(--lg-paper);box-shadow:none}
+:is(#hold,#port) .ptabs button b{writing-mode:horizontal-tb;min-width:0;height:auto;border-radius:0;padding:0;background:none;color:inherit;font:600 17px/1 var(--num);box-shadow:none;transform:rotate(-6deg)}
+:is(#hold,#port) .ptabs button:active{filter:brightness(.9)}
+/* 頁の中身：方眼は中身と一緒に動く */
+:is(#hold,#port) .card>.ptab,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-scroll{flex:1 1 0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent calc(100% - 14px));mask-image:linear-gradient(#000 calc(100% - 44px),transparent calc(100% - 14px))}
+:is(#hold,#port) .card>.ptab{padding:12px 16px 64px 26px;background:var(--lg-grid) 26px 0/120px 120px local}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-scroll{flex:0 1 auto;margin:0 -4px;padding:0 4px 64px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card h3[data-s],:is(#hold,#port,#pause,#settings,#log,#plate) .card h3{--sc:var(--lg-print);min-height:24px;margin:24px 0 0;padding:0;border:0;background:none;box-shadow:none;color:var(--lg-print);font:400 18px/24px var(--disp);letter-spacing:.12em;display:flex;align-items:center;justify-content:space-between;gap:10px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .ptab>h3:first-child,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-scroll>h3:first-child{margin-top:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card h3 .muted,:is(#hold,#port,#pause,#settings,#log,#plate) .card h3[data-s] .muted{font:600 15px/1 var(--num)!important;transform:skewX(-8deg);font-style:normal;letter-spacing:0;color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .muted,:is(#hold,#port,#pause,#settings,#log,#plate) .card small{color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .empty{padding:14px 2px;text-align:left;font:600 14px/1.6 var(--hand);color:var(--lg-pencil)}
+/* ふつうの行：刷った項目名＋鉛筆の添え書き＋右に判子 */
+:is(#hold,#port,#pause,#settings,#log,#plate) .list{display:block;margin-top:12px;border-top:1.6px solid var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .list>.item:nth-child(even){background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:48px;margin:0;padding:6px 0 6px 2px;background:none;border-radius:0;border-bottom:.8px solid var(--lg-rule)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card>.ptab>.item,:is(#hold,#port,#pause,#settings,#log,#plate) .ptab>.item{margin-top:12px;border-top:1.6px solid var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .ptab>.item+.item{margin-top:0;border-top:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .nm{flex:1 1 auto;min-width:0;font:400 16px/1.3 var(--disp);letter-spacing:.02em;color:var(--lg-print);line-break:strict;text-wrap:pretty}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .nm em{display:block;margin-top:2px;font:600 13.5px/1.4 var(--hand);font-style:normal;letter-spacing:0;color:var(--lg-pencil);text-wrap:pretty}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .nm em.rw{color:var(--lg-hand);font-weight:600;margin-top:1px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .nm em.xtra{color:var(--lg-red)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.no .nm em{margin:0;font-size:14px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.quest{align-items:center;background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.quest .nm{font-size:15px;letter-spacing:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item button:is([data-h=quit],[data-h=trialquit],[data-p=trialquit]){min-width:48px;padding:0 3px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.quest.ready{background:linear-gradient(rgba(176,54,38,.09),rgba(176,54,38,.09))}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.done{background:none;flex-wrap:wrap}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item.done .pr.gain{flex:1 1 100%;max-width:none;padding:0 0 2px 60px;text-align:left}
+:is(#hold,#port,#pause,#settings,#log,#plate) .qi,:is(#hold,#port,#pause,#settings,#log,#plate) .item .sw,:is(#hold,#port,#pause,#settings,#log,#plate) .item .seal.r0{display:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .list{counter-reset:row}:is(#hold,#port,#pause,#settings,#log,#plate) .list>.item{counter-increment:row}
+:is(#hold,#port,#pause,#settings,#log,#plate) .list>.item::before{content:counter(row);flex:none;align-self:flex-start;width:14px;padding-top:4px;font:400 12px/1 var(--disp);color:rgba(27,42,69,.7)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item.blank{min-height:36px}:is(#hold,#port,#pause,#settings,#log,#plate) .item.blank::before{color:rgba(27,42,69,.5)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .nm small.lv{margin-left:8px;font:600 15px/1 var(--num);color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr{flex:none;font:600 22px/1 var(--num);color:var(--lg-hand);white-space:nowrap;transform:skewX(-8deg) rotate(-2deg)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr::before{content:"";display:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr::after{content:"枚";margin-left:1px;font-size:13px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr.gain::after,:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr:not(:has(+button))::after{content:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item .pr.gain{font-size:14px;line-height:1.3;text-align:right;white-space:normal;max-width:45%;transform:skewX(-8deg)}
+/* 判子：押すと事が進む語（朱の丸囲み）。やめる・逃がすは紺の字だけ */
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item button,:is(#hold,#port,#pause,#settings,#log,#plate) .card .lg-sum button{flex:none;min-width:60px;min-height:44px;padding:0 12px;margin:0;border-radius:0;box-shadow:none;background:var(--lg-oval) center/100% 36px no-repeat;color:var(--lg-red);font:400 16px/1 var(--disp);letter-spacing:.06em;white-space:nowrap}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item button:active,:is(#hold,#port,#pause,#settings,#log,#plate) .card .lg-sum button:active{transform:none;filter:brightness(.8)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item button:is([data-h=quit],[data-h=trialquit],[data-p=trialquit]){background:none;color:var(--lg-print);font-size:15px;text-decoration:underline dotted 1.2px;text-underline-offset:5px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .item button:disabled,:is(#hold,#port,#pause,#settings,#log,#plate) .card button[data-p]:disabled{opacity:1;outline:0;background:none!important;box-shadow:none!important;color:rgba(27,42,69,.4)!important;text-decoration:line-through}
+/* 表：番号｜名前と添え書き｜数｜欄（食べる・逃がす／売る） */
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-table{margin-top:12px;border-bottom:1.6px solid var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-th-row,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row{display:grid;grid-template-columns:18px minmax(0,1fr) 58px 45px 45px;box-sizing:border-box}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-table.m3 .lg-th-row,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-table.m3 .lg-row{grid-template-columns:18px minmax(0,1fr) 70px 54px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-th-row{height:24px;align-items:center;border-top:1.6px solid var(--lg-print);border-bottom:.8px solid var(--lg-print);font:400 12px/1 var(--disp);letter-spacing:.12em;color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-th-row span{padding-left:4px}:is(#hold,#port,#pause,#settings,#log,#plate) .lg-th-row .w2{grid-column:4 / 6;text-align:center;padding:0;letter-spacing:.5em;text-indent:.5em}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-table.m3 .lg-th-row span:nth-child(3){text-align:right;padding-right:8px}:is(#hold,#port,#pause,#settings,#log,#plate) .lg-table.m3 .lg-th-row span:nth-child(4){text-align:center;padding:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row{height:60px;grid-template-rows:33px 26px;border-bottom:.8px solid var(--lg-rule)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row>*{min-width:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-no{grid-row:1 / 3;align-self:start;padding-top:6px;font:400 12px/1 var(--disp);font-style:normal;color:rgba(27,42,69,.7)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-nm{align-self:end;padding-left:5px;font:600 24px/1.1 var(--hand);color:var(--lg-hand);text-shadow:0 0 .6px var(--lg-hand);white-space:nowrap;transform:skewX(-9deg) rotate(calc(var(--tilt,0) * -.6deg - 1deg)) translateY(calc(var(--tilt,0) * .6px));transform-origin:left bottom}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-sz{grid-column:3;align-self:end;justify-self:end;padding-right:6px;font:600 23px/1.05 var(--num);color:var(--lg-hand);white-space:nowrap;transform:skewX(-8deg) rotate(calc(var(--tilt,0) * .6deg - 2deg))}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-sz small{margin-left:1px;font:600 14px/1 var(--num);color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-ef{grid-row:2;grid-column:2 / 4;align-self:center;padding-left:4px;display:flex;flex-wrap:nowrap;gap:0 5px;letter-spacing:-.02em;font:600 13px/1.2 var(--num);font-style:normal;color:var(--lg-pencil);overflow:hidden}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-ef i{font-style:normal;white-space:nowrap}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-ef i.like{margin:0;padding:0;border-radius:0;background:none;color:var(--lg-red);font-size:13px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card button.lg-act,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row.blank b{grid-row:1 / 3;grid-column:4;border-left:.8px solid var(--lg-rule)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card button.lg-act.q,:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row.blank b+b{grid-column:5}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card button.lg-act{position:relative;min-height:0;height:100%;width:100%;min-width:0;padding:0;border-radius:0;box-shadow:none;writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;color:var(--lg-red);font:400 15px/1 var(--disp);letter-spacing:0;background:radial-gradient(ellipse 18px 27px at 50% 50%,transparent 93%,rgba(176,54,38,.8) 95% 99%,transparent 101%)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .lg-table.m3 button.lg-act{writing-mode:horizontal-tb;font-size:16px;background:var(--lg-oval) center/44px 36px no-repeat}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card button.lg-act.q{color:var(--lg-print);background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card button.lg-act:active{transform:none;background-color:rgba(27,42,69,.14)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row.blank{height:24px;grid-template-rows:24px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row.blank .lg-no{padding-top:6px;color:rgba(27,42,69,.5)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .lg-row.blank b{grid-row:1}
+:is(#hold,#port,#pause,#settings,#log,#plate) .btns.lg-sum{flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;margin:4px 0 0;font:400 14px/1 var(--disp);letter-spacing:.06em}
+:is(#hold,#port,#pause,#settings,#log,#plate) .btns.lg-sum button{width:auto}
+/* 図鑑：貼りこんだ図版と書き入れ */
+#hold .dex{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px;padding-top:22px}
+#hold .dex .dx{padding:0 0 2px;background:none;box-shadow:none;gap:4px;color:var(--lg-print);min-height:44px}
+#hold .dx canvas{width:92%;max-width:104px;image-rendering:auto;background:#e9e2cf;box-shadow:0 1px 2.5px rgba(10,18,30,.5);transform:rotate(calc(var(--tilt,0) * .9deg))}
+#hold .dx b{font:600 16px/1.15 var(--hand);letter-spacing:0;color:var(--lg-hand);min-height:0;transform:skewX(-9deg) rotate(calc(var(--tilt,0) * -.5deg))}
+#hold .dx em{font:600 12px/1.25 var(--num);letter-spacing:-.03em;word-break:keep-all;color:var(--lg-pencil)}
+#hold .dx .num{left:2px;top:-15px;z-index:1;font:400 12px/1 var(--disp);font-style:normal;color:var(--lg-print);background:none;padding:0}
+#hold .dx .num::before{content:"第";margin-right:1px}#hold .dx .num::after{content:"図"}
+#hold .dx.no canvas{background:none;box-shadow:none;opacity:.42;outline:1px dashed rgba(27,42,69,.6);outline-offset:-1px;transform:none}
+#hold .dx.no b{display:none}
+#hold .dx .now{right:-2px;top:-17px;width:26px;height:26px;font:400 13px/1 var(--disp);color:var(--lg-red);box-shadow:inset 0 0 0 1.6px var(--lg-red);background:none;transform:rotate(-11deg)}
+/* 航海の記録：鉛筆で塗った目盛り */
+:is(#hold,#port,#pause,#settings,#log,#plate) .recs .bar{height:6px;margin-top:6px;background:none;box-shadow:inset 0 0 0 .8px var(--lg-rule)}:is(#hold,#port,#pause,#settings,#log,#plate) .recs .bar i{background:repeating-linear-gradient(115deg,var(--lg-hand) 0 1.2px,transparent 1.2px 3px)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .recs .item.pin .bar i{background:repeating-linear-gradient(115deg,var(--lg-red) 0 1.2px,transparent 1.2px 3px)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .recs .cnt{flex:none;text-align:right;font:600 20px/1.1 var(--num);color:var(--lg-hand);white-space:nowrap}:is(#hold,#port,#pause,#settings,#log,#plate) .recs .cnt small{font:600 13px/1 var(--num);color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .recs .cnt em{display:block;font:600 12px/1.5 var(--num);font-style:normal;color:var(--lg-pencil)}
+/* コレクション：貼りこんだ紙片。まだ無い物は、点線の貼り付け枠と鉛筆の手がかり */
+:is(#hold,#port,#pause,#settings,#log,#plate) .curios{gap:16px 10px;margin-top:14px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:none;box-shadow:none;text-align:center}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu svg{width:74px;height:66px;background:#e9e2cf;box-shadow:0 1px 2.5px rgba(10,18,30,.5);transform:rotate(-1.5deg)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu:nth-child(3n) svg{transform:rotate(1.8deg)}:is(#hold,#port,#pause,#settings,#log,#plate) .cu:nth-child(4n+1) svg{transform:rotate(.6deg)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu b{font:600 15px/1.2 var(--hand);letter-spacing:0;color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu em{font:600 12px/1.35 var(--hand);font-style:normal;color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .cu.no svg{background:none;box-shadow:none;outline:1px dashed rgba(27,42,69,.55);outline-offset:-1px;transform:none;height:44px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .sketches{margin-top:14px;gap:14px 10px}:is(#hold,#port,#pause,#settings,#log,#plate) .sketches figure{background:#e9e2cf;box-shadow:0 1px 2.5px rgba(10,18,30,.5)}:is(#hold,#port,#pause,#settings,#log,#plate) .sketches figcaption{font:600 13px/1.7 var(--hand);color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .kqbox{margin-top:12px;text-align:left}:is(#hold,#port,#pause,#settings,#log,#plate) .kqbox p{font:600 14px/1.6 var(--hand)!important;color:var(--lg-hand)}
+/* 旗：貼りこんだ旗。掲げている旗は、ペンの丸で囲む */
+:is(#hold,#port,#pause,#settings,#log,#plate) .flags{gap:16px 8px;margin-top:14px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl{position:relative;min-height:0;padding:6px 2px 4px;background:none;box-shadow:none;border-radius:0;font:600 12px/1.3 var(--hand);color:var(--lg-hand);gap:5px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .fl img{box-shadow:0 1px 2.5px rgba(10,18,30,.5)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl.on{box-shadow:none;background:none;font-weight:600}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl.on span{padding:5px 9px;margin:-3px 0;background:var(--lg-pen) center/100% 100% no-repeat}
+:is(#hold,#port,#pause,#settings,#log,#plate) .fl.on span::before{content:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .fl.no{min-height:56px;outline:1px dashed rgba(27,42,69,.32);outline-offset:-8px;color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl.rare{grid-column:1/-1;background:var(--lg-fibre),#16233a;color:#ecd9a0;padding:10px 4px 8px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl.rare.on{background:var(--lg-fibre),#16233a;box-shadow:inset 0 0 0 1.5px #c9a04a}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .fl.rare.no{background:none;color:var(--lg-pencil)}:is(#hold,#port,#pause,#settings,#log,#plate) .fl.rare.no::after{display:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .fl .rarity{font-style:normal}
+/* 船の装飾：選んだ物をペンの丸で囲む */
+:is(#hold,#port,#pause,#settings,#log,#plate) .decor{margin:12px 0 0;gap:2px 4px;padding-bottom:6px;border-bottom:.8px solid var(--lg-rule)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .decor .dl{font:400 13px/1.4 var(--disp);letter-spacing:.14em;color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .decor button{min-height:44px;padding:0 12px;background:none;box-shadow:none;border-radius:0;color:var(--lg-print);font:400 15px/1 var(--disp);gap:6px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .decor button.on{background:var(--lg-pen) center/100% 38px no-repeat;box-shadow:none!important;outline:0;font-weight:400}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .decor button.lock{display:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .decor button i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--lg-print)}
+/* 腕試しの印・済の判子 */
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .seal,:is(#hold,#port,#pause,#settings,#log,#plate) .item .stamp{flex:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .stamp{color:var(--lg-print);border-color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .item .seal{background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .trialcard{margin:12px 0 0;padding:8px 0;background:none;box-shadow:none;border-top:1.6px solid var(--lg-print);border-bottom:.8px solid var(--lg-rule)}
+/* 栞：背から下がる細い布の帯。いちばん大事な操作は 1 つだけ */
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .btns.dock{position:absolute;left:0;right:0;bottom:-22px;top:auto;margin:0;padding:0;background:none;flex-direction:row;align-items:flex-end;justify-content:center;gap:18px;pointer-events:none;z-index:3}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .btns.dock button{pointer-events:auto;flex:none;width:auto}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .btns.dock button.primary{min-width:0;min-height:48px;padding:6px 18px 16px;border-radius:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.09) 0 1px,transparent 1px 3px),repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px),linear-gradient(#b23828,#9c2e20);color:#f6efe2;font:400 17px/1.2 var(--disp);letter-spacing:.1em;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 10px),0 100%)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .card .btns.dock button:not(.primary){min-height:44px;min-width:60px;margin-bottom:26px;padding:0 6px;background:none;box-shadow:none;color:var(--lg-print);font:400 15px/1 var(--disp);letter-spacing:.06em;text-decoration:underline dotted 1.2px;text-underline-offset:5px}
+/* ひと休み：目次のように、項目……語 */
+#pause .card{width:min(330px,calc(100% - 40px));padding-bottom:44px}
+#pause .lg-index{display:block;margin-top:8px}
+#pause .lg-index button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:52px;padding:14px 2px 0;border-radius:0;background:none;box-shadow:none;border-bottom:.8px solid var(--lg-rule);color:var(--lg-print);font:400 19px/1 var(--disp);letter-spacing:.1em;text-align:left}
+#pause .lg-index button i{flex:1;border-bottom:1.6px dotted rgba(27,42,69,.6);transform:translateY(-4px)}
+#pause .lg-index button b{min-width:64px;padding:10px 0;text-align:center;font:400 16px/1 var(--disp);color:var(--lg-red);background:var(--lg-oval) center/100% 36px no-repeat;transform:translateY(6px)}
+#pause .lg-index button.q b{background:none;color:var(--lg-print);text-decoration:underline dotted 1.2px;text-underline-offset:5px}
+#pause .lg-head h2{font-size:38px}
+#pause .lg-index button:active{transform:none;background:rgba(27,42,69,.1)}
+/* 設定：選んだ物を丸で囲む帳票。つまみは定規の上の印 */
+#settings .card{padding-bottom:30px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .sgh{margin:20px 0 0;font:400 17px/24px var(--disp);letter-spacing:.12em;color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .sgroup{margin-top:8px;box-shadow:none;background:none;border-top:1.6px solid var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .srow{min-height:50px;padding:4px 0 4px 2px;font:400 16px/1.3 var(--disp);border-bottom:.8px solid var(--lg-rule)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .srow+.srow{border-top:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .srow.col{padding:8px 0 8px 2px;gap:4px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .sl em{font:600 13px/1.4 var(--hand);color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .sv{font:600 15px/1 var(--hand);color:var(--lg-pencil);transform:skewX(-9deg)}:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .sv.ok{color:var(--lg-hand)}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .note{font:600 12px/1.4 var(--hand);color:var(--lg-pencil)}
+:is(#hold,#port,#pause,#settings,#log,#plate) input.switch{width:92px;height:44px;border-radius:0;background:var(--lg-pen) right center/46px 34px no-repeat;box-shadow:none;transition:background-position .16s ease-out;display:flex;align-items:center;justify-content:space-around;font:400 16px/1 var(--disp);color:var(--lg-print)}
+:is(#hold,#port,#pause,#settings,#log,#plate) input.switch::before{content:"入";opacity:.72}
+:is(#hold,#port,#pause,#settings,#log,#plate) input.switch::after{content:"切";position:static;width:auto;height:auto;border-radius:0;background:none;box-shadow:none;transform:none;transition:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) input.switch:checked{background-color:transparent;background-position:left center}
+:is(#hold,#port,#pause,#settings,#log,#plate) input.switch:checked::before{opacity:1}:is(#hold,#port,#pause,#settings,#log,#plate) input.switch:checked::after{opacity:.72;transform:none;background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .seg{box-shadow:none;gap:2px}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .seg button{min-height:44px;border:0;background:none;color:var(--lg-print);font:400 15px/1 var(--disp);opacity:.78}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .seg button+button{border-left:0}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .seg button[aria-checked=true]{background:var(--lg-pen) center/100% 36px no-repeat;color:var(--lg-print);opacity:1}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .rng output{min-width:34px;text-align:right;font:600 20px/1 var(--num);color:var(--lg-hand);transform:skewX(-8deg)}
+:is(#hold,#port,#pause,#settings,#log,#plate) input[type=range]{-webkit-appearance:none;appearance:none;height:44px;margin:0;background:linear-gradient(var(--lg-print),var(--lg-print)) 0 62%/100% 1.4px no-repeat,repeating-linear-gradient(90deg,var(--lg-print) 0 1px,transparent 1px 6.666%) 0 calc(62% - 5px)/100% 9px no-repeat}
+:is(#hold,#port,#pause,#settings,#log,#plate) input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:30px;border:0;border-radius:0;background:var(--lg-hand);clip-path:polygon(50% 100%,0 34%,0 0,100% 0,100% 34%);margin-top:-12px}
+:is(#hold,#port,#pause,#settings,#log,#plate) input[type=range]::-moz-range-thumb{width:22px;height:30px;border:0;border-radius:0;background:var(--lg-hand);clip-path:polygon(50% 100%,0 34%,0 0,100% 0,100% 34%)}
+:is(#hold,#port,#pause,#settings,#log,#plate) input[type=range]::-webkit-slider-runnable-track{height:8px;background:none}:is(#hold,#port,#pause,#settings,#log,#plate) input[type=range]::-moz-range-track{height:8px;background:none}
+:is(#hold,#port,#pause,#settings,#log,#plate) .setcard .meter{height:7px;border-radius:0;background:none;box-shadow:inset 0 0 0 .8px var(--lg-rule)}
+/* 航海日誌：日付の欄と、書きとめた行 */
+#log .card.logbook{max-height:min(86vh,720px);padding:14px 16px 34px 26px}
+#log .lb-body{flex:1 1 auto;min-height:0;margin:0;background:none;box-shadow:none;border-bottom:1.6px solid var(--lg-print);-webkit-mask-image:none;mask-image:none}
+#log .lb-body table{font:600 15px/1.5 var(--hand);color:var(--lg-hand)}
+#log .lb-body thead th,#log .lb-body thead td{position:sticky;top:0;padding:5px 6px;font:400 12px/1 var(--disp);letter-spacing:.2em;color:var(--lg-print);background:var(--lg-fibre),var(--lg-paper);border-bottom:.8px solid var(--lg-print);border-top:0}
+#log .lb-body tbody th{width:66px;padding:8px 4px 8px 2px;font:600 14px/1.5 var(--num);color:var(--lg-hand);border-right:.8px solid rgba(176,54,38,.5);border-bottom:.8px solid rgba(27,42,69,.35)}
+#log .lb-body tbody td{padding:8px 6px;border-bottom:.8px solid rgba(27,42,69,.35)}
+#log .lb-body td i{width:22px;height:22px;font:400 12px/1 var(--disp);color:var(--lg-print);box-shadow:inset 0 0 0 1px var(--lg-rule)}
+#log .lb-body tr.k-rec td i{color:var(--lg-print);box-shadow:inset 0 0 0 1.8px var(--lg-print)}
+#log .lb-body tr.k-rec td:last-child{font-weight:600}
+#log .lb-body .empty{padding:22px 4px;text-align:left;font:600 15px/1.8 var(--hand);color:var(--lg-pencil)}
+/* 図版：頁に貼った 1 枚の図 */
+#plate .card.plate{padding:14px 16px 58px 26px}
+#plate .pl-top{padding:0 0 8px;font:400 14px/1.2 var(--disp);letter-spacing:.18em;color:var(--lg-print);border-bottom:2.5px solid var(--lg-print)}
+#plate .pl-top i{font:italic 500 15px/1.2 var(--latin);color:var(--lg-print)}
+#plate .pl-fig{margin:16px 2px 0;background:#e9e2cf;box-shadow:0 1.5px 4px rgba(10,18,30,.55);transform:rotate(-.7deg)}
+#plate .pl-sec,#plate .pl-scale{color:#5b4a36}
+#plate .pl-name{margin:14px 0 0;text-align:left;padding-left:0;font:400 34px/1.2 var(--disp);letter-spacing:.14em;color:var(--lg-print)}
+#plate .pl-name::after{width:100%;height:0;margin:6px 0 0;border-top:.8px solid var(--lg-print);border-bottom:0}
+#plate .pl-now{color:var(--lg-print);box-shadow:inset 0 0 0 2px var(--lg-print)}
+#plate .pl-info{margin:8px 0 0;gap:0 14px;font:600 15px/1.45 var(--hand);color:var(--lg-hand)}
+#plate .pl-info dt{padding:6px 0;font:400 13px/1.6 var(--disp);letter-spacing:.08em;color:var(--lg-print);opacity:1;border-bottom:.8px solid rgba(27,42,69,.35)}
+#plate .pl-info dd{padding:6px 0;font-weight:600;border-bottom:.8px solid rgba(27,42,69,.35)}#plate .pl-info dd b{font:600 21px/1 var(--num)}
+#plate .pl-info dd u{box-shadow:inset 0 -1.6px 0 var(--lg-hand)}
+#plate .pl-hint{font:600 14px/1.6 var(--hand);color:var(--lg-pencil);text-align:left;margin:10px 0 0}
+#plate .card.plate.unk .pl-name{color:var(--lg-pencil);letter-spacing:.14em;font-size:26px}
+#plate .card.plate .btns.h button{flex:none;font:400 15px/1 var(--disp);padding:0 6px}
+#plate .card.plate .btns.h button.primary{font:400 17px/1.2 var(--disp);padding:6px 18px 16px}
 </style>
 </head>
 <body>
@@ -829,11 +1064,11 @@ body:has(#areaban.show) #praise{top:max(30%,calc(env(safe-area-inset-top) + 226p
 <div id="hold" class="layer panel"></div>
 <div id="plate" class="layer panel"></div>
 <div id="log" class="layer panel"></div>
-<div id="pause" class="layer panel"><div class="card"><h2>ひと休み</h2><div class="btns"><button class="primary" data-act="resume">つづける</button><button data-act="settings">設定</button><button data-act="title">タイトルへ</button></div><p class="muted" style="font-size:13px;margin:10px 0 0">記録は自動で保存されています。</p></div></div>
+<div id="pause" class="layer panel"><div class="card"><div class="lg-head"><h2>ひと休み</h2></div><div class="lg-index"><button data-act="settings"><span>設定</span><i></i><b>ひらく</b></button><button data-act="title" class="q"><span>タイトルへ</span><i></i><b>出る</b></button></div><p class="lg-memo">記録は自動で保存されています</p><div class="btns dock"><button class="primary" data-act="resume">つづける</button></div></div></div>
 <div id="settings" class="layer panel"></div>
 
-<script>window.__BUILD__="20261224070545";</script>
-<script src="game.js?v=20261224070545"></script>
+<script>window.__BUILD__="20261225014315";</script>
+<script src="game.js?v=20261225014315"></script>
 <script>
 // ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
