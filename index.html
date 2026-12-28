@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>window.__BUILD__="20261228183842";try{window.__ASSETS__=fetch("assets.pack.json?v=20261228183842").then(function(r){if(!r.ok)throw new Error("assets "+r.status);return r.json()});window.__ASSETS__.catch(function(){})}catch(e){}</script>
+<link rel="preload" href="game.js?v=20261228183842" as="script">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,13 +15,12 @@
 <link rel="icon" href="icon-192.png">
 <title>ボトルシップ・ボヤージュ</title>
 <meta name="claude:search" content="瓶の中の帆船で地球儀の海を旅する、スマホ向けの航海ゲーム。傾きや長押しで船を進め、白紙の海図を埋め、港で依頼を受け、魚を釣って図鑑の図版を集める。手彩色の銅版地図のような紙と線の画面に、ドット絵の3Dの海。帆船の冒険・釣り・コレクションのゲーム。">
-<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.965138b2.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.965138b2.woff2) format("woff2")}
-@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.965138b2.woff2) format("woff2")}
-@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.965138b2.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.965138b2.woff2) format("woff2")}
-@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.965138b2.woff2) format("woff2")}
-@font-face{font-family:"Yuji Syuku";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/YujiSyuku-Regular.965138b2.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ShipporiMinchoB1-Medium.9e7b4904.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ShipporiMinchoB1-Bold.9e7b4904.woff2) format("woff2")}
+@font-face{font-family:"Shippori Mincho B1";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/ShipporiMinchoB1-ExtraBold.9e7b4904.woff2) format("woff2")}
+@font-face{font-family:"Zen Antique";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ZenAntique-Regular.9e7b4904.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramondVF.9e7b4904.woff2) format("woff2")}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url(fonts/EBGaramond-ItalicVF.9e7b4904.woff2) format("woff2")}</style>
 <style>
 /*
 VOICE: 冒険のはじまり。あたたかく、知らない海へのわくわく
@@ -1076,11 +1077,15 @@ body:has(:is(#log,#plate).show) #hold .btns.dock{visibility:hidden}
 <div id="pause" class="layer panel"><div class="card"><div class="lg-head"><h2>ひと休み</h2></div><div class="lg-index"><button data-act="settings"><span>設定</span><i></i><b>ひらく</b></button><button data-act="title" class="q"><span>タイトルへ</span><i></i><b>出る</b></button></div><p class="lg-memo">記録は自動で保存されています</p><div class="btns dock"><button class="primary" data-act="resume">つづける</button></div></div></div>
 <div id="settings" class="layer panel"></div>
 
-<script>window.__BUILD__="20261225055121";</script>
-<script src="game.js?v=20261225055121"></script>
+<script src="game.js?v=20261228183842"></script>
 <script>
 // ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
-try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+// 最初の画面が出てから始める物（起動中の読み込みと回線を取り合わないように）
+// ・メニューの筆の字（Yuji Syuku）：起動の画面では使わないので、後から読む
+// ・通信なしで遊ぶための取り置き
+(function(){var late="@font-face{font-family:\"Yuji Syuku\";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/YujiSyuku-Regular.9e7b4904.woff2) format(\"woff2\")}";var go=function(){if(!performance.getEntriesByName("bv-title").length)return setTimeout(go,300);
+try{var st=document.createElement("style");st.textContent=late;document.head.appendChild(st);if(document.fonts&&document.fonts.load)document.fonts.load('16px "Yuji Syuku"',"船倉").catch(function(){})}catch(e){}
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))setTimeout(function(){navigator.serviceWorker.register("sw.js").catch(function(){})},1500)}catch(e){}};go()})();
 </script>
 </body>
 </html>
