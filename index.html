@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<script>window.__BUILD__="20261228183842";try{window.__ASSETS__=fetch("assets.pack.json?v=20261228183842").then(function(r){if(!r.ok)throw new Error("assets "+r.status);return r.json()});window.__ASSETS__.catch(function(){})}catch(e){}</script>
-<link rel="preload" href="game.js?v=20261228183842" as="script">
+<script>window.__BUILD__="20261230173305";try{window.__ASSETS__=fetch("assets.pack.json?v=20261230173305").then(function(r){if(!r.ok)throw new Error("assets "+r.status);return r.json()});window.__ASSETS__.catch(function(){})}catch(e){}</script>
+<link rel="preload" href="game.js?v=20261230173305" as="script">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1077,7 +1077,7 @@ body:has(:is(#log,#plate).show) #hold .btns.dock{visibility:hidden}
 <div id="pause" class="layer panel"><div class="card"><div class="lg-head"><h2>ひと休み</h2></div><div class="lg-index"><button data-act="settings"><span>設定</span><i></i><b>ひらく</b></button><button data-act="title" class="q"><span>タイトルへ</span><i></i><b>出る</b></button></div><p class="lg-memo">記録は自動で保存されています</p><div class="btns dock"><button class="primary" data-act="resume">つづける</button></div></div></div>
 <div id="settings" class="layer panel"></div>
 
-<script src="game.js?v=20261228183842"></script>
+<script src="game.js?v=20261230173305"></script>
 <script>
 // ホーム画面のアプリとして動く時だけ使う（claude.ai の中では登録できないので何もしない）
 // 最初の画面が出てから始める物（起動中の読み込みと回線を取り合わないように）
@@ -1087,5 +1087,6 @@ body:has(:is(#log,#plate).show) #hold .btns.dock{visibility:hidden}
 try{var st=document.createElement("style");st.textContent=late;document.head.appendChild(st);if(document.fonts&&document.fonts.load)document.fonts.load('16px "Yuji Syuku"',"船倉").catch(function(){})}catch(e){}
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&!/claude\.ai|claudeusercontent/.test(location.host))setTimeout(function(){navigator.serviceWorker.register("sw.js").catch(function(){})},1500)}catch(e){}};go()})();
 </script>
+<script src="bgm.js?v=20261230173305" defer></script>
 </body>
 </html>
